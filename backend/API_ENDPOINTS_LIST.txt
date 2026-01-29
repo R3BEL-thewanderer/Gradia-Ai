@@ -1,0 +1,64 @@
+POST   /api/auth/register          - Register new user
+POST   /api/auth/login             - Login user
+POST   /api/auth/google            - Google OAuth
+GET    /api/auth/me                - Get current user
+PUT    /api/auth/profile           - Update profile
+POST   /api/auth/onboarding        - Complete onboarding
+POST   /api/auth/logout            - Logout
+
+GET    /api/users/plans            - Get subscription plans
+GET    /api/users/subscription     - Get subscription details
+GET    /api/users/usage            - Get AI usage and limits
+GET    /api/users/stats            - Get study statistics
+PUT    /api/users/settings         - Update settings
+DELETE /api/users/account          - Delete account
+
+POST   /api/courses                - Create course
+GET    /api/courses                - Get all courses
+GET    /api/courses/:id            - Get course details
+PUT    /api/courses/:id            - Update course
+DELETE /api/courses/:id            - Delete course
+
+POST   /api/ai/chat                - Send AI message
+GET    /api/ai/chat/conversations  - List conversations
+GET    /api/ai/chat/history/:id    - Get conversation history
+
+POST   /api/ai/flashcards/generate - Generate flashcards
+GET    /api/ai/flashcards          - Get flashcards
+PUT    /api/ai/flashcards/:id/review - Review flashcard
+
+POST   /api/ai/quiz/generate       - Generate quiz
+POST   /api/ai/quiz/:id/start      - Start quiz
+POST   /api/ai/quiz/:id/submit     - Submit quiz
+
+POST   /api/ai/mindmap/generate    - Generate mind map
+GET    /api/ai/mindmap             - Get user mind maps
+GET    /api/ai/mindmap/:id         - Get specific mind map
+POST   /api/ai/mindmap/save        - Save mind map
+DELETE /api/ai/mindmap/:id         - Delete mind map
+
+POST   /api/reports/generate-weekly - Trigger weekly report
+GET    /api/reports/weekly/:userId  - Get weekly reports
+GET    /api/reports/:id             - Get specific report
+
+POST   /api/tasks                  - Create task
+GET    /api/tasks                  - Get tasks
+GET    /api/tasks/calendar         - Calendar tasks
+POST   /api/tasks/:id/complete     - Complete task
+
+POST   /api/payment/create-order   - Create Razorpay order
+POST   /api/payment/verify         - Verify payment
+GET    /api/payment/history        - Payment history
+
+POST   /api/files/upload           - Upload file
+GET    /api/files/:fileId          - Get file (signed URL)
+
+POST   /api/verification/submit    - Submit verification
+GET    /api/verification/status    - Check status
+
+GET    /api/analytics/stats        - User stats
+GET    /api/analytics/charts       - Progress charts
+GET    /api/analytics/usage        - AI usage metrics
+
+GET    /api/admin/users            - List users (Admin)
+GET    /api/admin/stats            - Platform stats (Admin)
