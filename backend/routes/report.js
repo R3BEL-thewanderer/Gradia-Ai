@@ -25,4 +25,10 @@ router.get('/weekly/:userId', reportController.getReports);
  */
 router.get('/:id', reportController.getReport);
 
+/**
+ * Export report as PDF
+ * @route GET /api/reports/:id/pdf
+ */
+router.get('/:id/pdf', reportController.exportReportPDF);
+
 module.exports = router;

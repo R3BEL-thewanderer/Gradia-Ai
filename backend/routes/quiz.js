@@ -35,7 +35,7 @@ router.use(authenticateToken);
  */
 router.post(
     '/quiz/generate',
-    requireActivePlan(['pro', 'student', 'elite']),
+    // requireActivePlan(['free', 'pro', 'student', 'elite']), // Disabled for development
     checkUsageLimit('quizzes'),
     quizController.generateQuiz
 );

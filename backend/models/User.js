@@ -183,8 +183,8 @@ const userSchema = new mongoose.Schema({
 // ==========================================
 // INDEXES
 // ==========================================
-userSchema.index({ email: 1 });
-userSchema.index({ googleId: 1 }, { sparse: true });
+// userSchema.index({ email: 1 }); // Removed: duplicate of unique: true
+// userSchema.index({ googleId: 1 }, { sparse: true }); // Removed: duplicate
 userSchema.index({ 'subscription.plan': 1 });
 userSchema.index({ 'subscription.status': 1 });
 

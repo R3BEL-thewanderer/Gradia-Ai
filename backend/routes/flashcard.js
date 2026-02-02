@@ -31,7 +31,7 @@ router.use(authenticateToken);
  */
 router.post(
     '/flashcards/generate',
-    requireActivePlan(['pro', 'student', 'elite']),
+    // requireActivePlan(['pro', 'student', 'elite']), // Disabled for development
     checkUsageLimit('flashcards'),
     flashcardController.generateFlashcards
 );

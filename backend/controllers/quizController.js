@@ -179,18 +179,26 @@ const generateQuiz = async (req, res, next) => {
         res.status(201).json({
             success: true,
             message: `Generated quiz with ${questionsData.length} questions`,
-            data: {
-                quiz: {
-                    id: quiz._id,
-                    title: quiz.title,
-                    questionCount: quiz.questions.length,
-                    timeLimit: quiz.configuration.timeLimit,
-                    difficulty: quiz.configuration.difficulty
-                }
+            quiz: {
+                _id: quiz._id,
+                id: quiz._id,
+                topic: title,
+                title: quiz.title,
+                difficulty: difficulty,
+                questions: quiz.questions,
+                questionCount: quiz.questions.length,
+                timeLimit: timeLimit,
+                createdAt: quiz.createdAt
             }
         });
     } catch (error) {
-        next(error);
+        console.error('📝 [Quiz] Generation Error:', error.message);
+        console.error('📝 [Quiz] Full Stack:', error.stack);
+        res.status(500).json({
+            success: false,
+            error: 'Failed to generate quiz',
+            details: error.message
+        });
     }
 };
 

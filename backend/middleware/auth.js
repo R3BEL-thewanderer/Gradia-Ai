@@ -210,7 +210,9 @@ const requireStudentVerification = (req, res, next) => {
 const requireActivePlan = (allowedPlans = ['pro', 'student', 'elite']) => {
     return (req, res, next) => {
         const userPlan = req.user.subscription?.plan || 'free';
+        console.log(`🔐 [Auth] Checking plan - User: ${req.user.email}, Plan: ${userPlan}, Allowed: ${allowedPlans.join(',')}`);
         if (!allowedPlans.includes(userPlan)) {
+            console.log(`🔐 [Auth] Plan check FAILED - ${userPlan} not in [${allowedPlans.join(',')}]`);
             return res.status(403).json({
                 success: false,
                 error: 'This feature requires a premium plan.',
@@ -220,6 +222,7 @@ const requireActivePlan = (allowedPlans = ['pro', 'student', 'elite']) => {
                 upgradeUrl: '/pricing'
             });
         }
+        console.log(`🔐 [Auth] Plan check PASSED`);
         next();
     };
 };

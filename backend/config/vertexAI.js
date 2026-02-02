@@ -181,10 +181,10 @@ class VertexAIClient {
     }
 
     /**
-     * Generate chat response with conversation history
+     * Generate chat response with conversation history and multimodal support
      * Used by AI Chat feature
      * 
-     * @param {Array} messages - Array of {role: 'user'|'model', content: string}
+     * @param {Array} messages - Array of {role: 'user'|'model', content: string, images?: Array<{mimeType: string, data: string}>}
      * @param {string} systemInstruction - System instruction
      * @returns {Promise<object>} - AI response
      */
@@ -195,12 +195,41 @@ class VertexAIClient {
 
         try {
             // Convert messages to Vertex AI format
-            const history = messages.slice(0, -1).map(msg => ({
-                role: msg.role === 'user' ? 'user' : 'model',
-                parts: [{ text: msg.content }]
-            }));
+            const history = messages.slice(0, -1).map(msg => {
+                const parts = [{ text: msg.content }];
 
-            const lastMessage = messages[messages.length - 1].content;
+                // Add images if present in history
+                if (msg.images && Array.isArray(msg.images)) {
+                    msg.images.forEach(img => {
+                        parts.push({
+                            inlineData: {
+                                mimeType: img.mimeType,
+                                data: img.data // Base64 string
+                            }
+                        });
+                    });
+                }
+
+                return {
+                    role: msg.role === 'user' ? 'user' : 'model',
+                    parts: parts
+                };
+            });
+
+            const lastMsg = messages[messages.length - 1];
+            const lastMessageContent = [{ text: lastMsg.content }];
+
+            // Add images to the current message if present
+            if (lastMsg.images && Array.isArray(lastMsg.images)) {
+                lastMsg.images.forEach(img => {
+                    lastMessageContent.push({
+                        inlineData: {
+                            mimeType: img.mimeType,
+                            data: img.data
+                        }
+                    });
+                });
+            }
 
             // Start chat with history
             const chat = this.flashModel.startChat({
@@ -210,7 +239,7 @@ class VertexAIClient {
                 } : undefined
             });
 
-            const result = await chat.sendMessage(lastMessage);
+            const result = await chat.sendMessage(lastMessageContent);
             const response = result.response;
             const content = response.candidates[0].content.parts[0].text;
 
@@ -234,15 +263,27 @@ class VertexAIClient {
      */
     parseJSONResponse(content) {
         try {
+            // Ensure content is a string
+            let textContent = content;
+            if (typeof content !== 'string') {
+                // If it's already an object, return it
+                if (typeof content === 'object' && content !== null) {
+                    return content;
+                }
+                // Convert to string
+                textContent = String(content);
+            }
+
             // Remove markdown code blocks if present
-            let cleanedContent = content
+            let cleanedContent = textContent
                 .replace(/```json\s*/gi, '')
                 .replace(/```\s*/gi, '')
                 .trim();
 
             return JSON.parse(cleanedContent);
         } catch (error) {
-            console.error('Failed to parse AI JSON response:', content.substring(0, 200));
+            const preview = typeof content === 'string' ? content.substring(0, 200) : JSON.stringify(content).substring(0, 200);
+            console.error('Failed to parse AI JSON response:', preview);
             throw new Error('AI returned invalid JSON format. Please try again.');
         }
     }

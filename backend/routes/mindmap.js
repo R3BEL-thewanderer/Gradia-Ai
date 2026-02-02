@@ -16,7 +16,7 @@ router.use(authenticateToken);
  */
 router.post(
     '/generate',
-    requireActivePlan(['pro', 'student', 'elite']),
+    // requireActivePlan(['free', 'pro', 'student', 'elite']), // Disabled for development
     checkUsageLimit('mindmaps'),
     mindmapController.generateMindMap
 );

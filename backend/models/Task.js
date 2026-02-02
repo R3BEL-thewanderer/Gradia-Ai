@@ -100,7 +100,28 @@ const taskSchema = new mongoose.Schema({
         type: Number,
         default: 30
     },
-    actualMinutes: {
+    actualTimeSpent: { // Total seconds actually spent (from timer)
+        type: Number,
+        default: 0
+    },
+
+    // Timer-related fields (NEW)
+    timer: {
+        isActive: { type: Boolean, default: false },
+        startedAt: { type: Date, default: null },
+        pausedAt: { type: Date, default: null },
+        totalElapsedSeconds: { type: Number, default: 0 },
+        estimatedSeconds: { type: Number, default: null },
+
+        // Session tracking
+        sessions: [{
+            startedAt: Date,
+            endedAt: Date,
+            durationSeconds: Number
+        }]
+    },
+
+    actualMinutes: { // Legacy field, keeping for backward compatibility if needed, but actualTimeSpent is preferred
         type: Number,
         default: 0
     },

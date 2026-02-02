@@ -16,11 +16,12 @@ const User = require('../models/User');
 // RATE LIMITS BY PLAN
 // ==========================================
 const LIMITS = {
+    // FREE TIER - Unlimited for hackathon demo
     free: {
-        chat: { daily: 10 },
-        flashcards: { daily: 0, weekly: 2 },  // 2 per week
-        quizzes: { daily: 0 },                 // Not available
-        mindmaps: { daily: 0, weekly: 1 }      // 1 per week
+        chat: { daily: 999 },
+        flashcards: { daily: 999 },
+        quizzes: { daily: 999 },
+        mindmaps: { daily: 999 }
     },
     pro: {
         chat: { daily: 50 },

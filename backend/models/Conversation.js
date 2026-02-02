@@ -20,8 +20,12 @@ const messageSchema = new mongoose.Schema({
         type: String,
         required: true
     },
+    images: [{
+        mimeType: String,
+        data: String // Base64
+    }],
     // Token count for usage tracking
-    tokenCount: Number,
+    tokens: Number,
     // Timestamp
     timestamp: {
         type: Date,
@@ -130,11 +134,12 @@ conversationSchema.index({ userId: 1, 'context.topicId': 1 });
  * @param {string} content - Message content
  * @param {number} tokenCount - Token count (optional)
  */
-conversationSchema.methods.addMessage = function (role, content, tokenCount = 0) {
+conversationSchema.methods.addMessage = function (role, content, tokenCount = 0, images = []) {
     this.messages.push({
         role,
         content,
         tokenCount,
+        images,
         timestamp: new Date()
     });
 

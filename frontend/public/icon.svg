@@ -1,0 +1,21 @@
+<svg width="180" height="180" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    @media (prefers-color-scheme: light) {
+      .background { fill: #2563eb; }
+      .foreground { fill: white; }
+    }
+    @media (prefers-color-scheme: dark) {
+      .background { fill: #2563eb; }
+      .foreground { fill: white; }
+    }
+  </style>
+  <rect class="background" width="180" height="180" rx="37" />
+  <!-- Gradia Mountain/Arrow Icon -->
+  <g class="foreground" transform="translate(30, 45)">
+    <!-- Mountain shape with arrow -->
+    <path d="M60 0 L120 90 L100 90 L60 35 L20 90 L0 90 L60 0 Z" fill="white"/>
+    <!-- Arrow pointing up-right -->
+    <path d="M85 25 L115 25 L115 55" stroke="white" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="90" cy="20" r="10" fill="white"/>
+  </g>
+</svg>

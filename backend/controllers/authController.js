@@ -139,13 +139,67 @@ const login = async (req, res, next) => {
  * Google OAuth login/register
  * POST /api/auth/google
  * 
- * Note: Frontend should handle Google OAuth flow and send the user data
+ * Handles both:
+ * 1. Authorization code exchange (from frontend OAuth flow)
+ * 2. Direct Google user data (for testing)
  */
 const googleAuth = async (req, res, next) => {
     try {
-        const { googleId, email, name, profilePicture } = req.body;
+        const { code, googleId, email, name, profilePicture } = req.body;
 
-        if (!googleId || !email) {
+        let userData = { googleId, email, name, profilePicture };
+
+        // If code is provided, exchange it for tokens and user info
+        if (code) {
+            try {
+                // Exchange code for tokens
+                const tokenResponse = await fetch('https://oauth2.googleapis.com/token', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: new URLSearchParams({
+                        code,
+                        client_id: process.env.GOOGLE_CLIENT_ID,
+                        client_secret: process.env.GOOGLE_CLIENT_SECRET,
+                        redirect_uri: 'http://localhost:3000/auth/google/callback',
+                        grant_type: 'authorization_code',
+                    }),
+                });
+
+                const tokenData = await tokenResponse.json();
+
+                if (tokenData.error) {
+                    console.error('Google token error:', tokenData);
+                    return res.status(400).json({
+                        success: false,
+                        error: tokenData.error_description || 'Failed to exchange code',
+                        code: 'GOOGLE_TOKEN_ERROR'
+                    });
+                }
+
+                // Get user info from Google
+                const userResponse = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
+                    headers: { Authorization: `Bearer ${tokenData.access_token}` },
+                });
+
+                const googleUser = await userResponse.json();
+
+                userData = {
+                    googleId: googleUser.id,
+                    email: googleUser.email,
+                    name: googleUser.name,
+                    profilePicture: googleUser.picture,
+                };
+            } catch (err) {
+                console.error('Google OAuth exchange error:', err);
+                return res.status(500).json({
+                    success: false,
+                    error: 'Failed to communicate with Google',
+                    code: 'GOOGLE_API_ERROR'
+                });
+            }
+        }
+
+        if (!userData.googleId || !userData.email) {
             return res.status(400).json({
                 success: false,
                 error: 'Google ID and email are required',
@@ -154,7 +208,7 @@ const googleAuth = async (req, res, next) => {
         }
 
         // Check if user exists by Google ID
-        let user = await User.findByGoogleId(googleId);
+        let user = await User.findByGoogleId(userData.googleId);
 
         if (user) {
             // Existing Google user - login
@@ -162,11 +216,11 @@ const googleAuth = async (req, res, next) => {
             await user.save();
         } else {
             // Check if email exists (user might have registered with email)
-            user = await User.findByEmail(email);
+            user = await User.findByEmail(userData.email);
 
             if (user) {
                 // Link Google account to existing email account
-                if (user.googleId && user.googleId !== googleId) {
+                if (user.googleId && user.googleId !== userData.googleId) {
                     return res.status(400).json({
                         success: false,
                         error: 'This email is already linked to a different Google account',
@@ -174,19 +228,19 @@ const googleAuth = async (req, res, next) => {
                     });
                 }
 
-                user.googleId = googleId;
-                if (profilePicture && !user.profilePicture) {
-                    user.profilePicture = profilePicture;
+                user.googleId = userData.googleId;
+                if (userData.profilePicture && !user.profilePicture) {
+                    user.profilePicture = userData.profilePicture;
                 }
                 user.lastLoginAt = new Date();
                 await user.save();
             } else {
                 // New user - register
                 user = new User({
-                    googleId,
-                    email,
-                    name: name || email.split('@')[0],
-                    profilePicture,
+                    googleId: userData.googleId,
+                    email: userData.email,
+                    name: userData.name || userData.email.split('@')[0],
+                    profilePicture: userData.profilePicture,
                     subscription: {
                         plan: 'free',
                         status: 'active'

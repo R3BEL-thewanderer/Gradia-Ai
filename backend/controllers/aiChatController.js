@@ -23,7 +23,7 @@ const SYSTEM_PROMPTS = {
 - Adapting your language to the student's education level
 
 Always be encouraging and help students develop their understanding rather than just giving answers.`,
-    
+
     withContext: `You are an AI tutor assistant with access to the student's course materials. Use the provided context to give accurate, relevant answers. Reference specific concepts from the materials when appropriate.`
 };
 
@@ -33,7 +33,7 @@ Always be encouraging and help students develop their understanding rather than 
  */
 const sendMessage = async (req, res, next) => {
     try {
-        const { message, conversationId, context } = req.body;
+        const { message, conversationId, context, images } = req.body;
         const userId = req.user._id;
 
         if (!message || !message.trim()) {
@@ -115,26 +115,43 @@ ${topicData.topic.content ? `\nTopic Content:\n${truncateText(topicData.topic.co
         // Add user's education level for appropriate responses
         systemPrompt += `\n\nStudent's education level: ${req.user.educationLevel || 'undergraduate'}`;
 
-        // Add user message to conversation
-        conversation.addMessage('user', message.trim());
+        // Add user message to conversation with images if present
+        conversation.addMessage('user', message.trim(), 0, images); // Note: Schema update might be needed for images storage
 
-        // Get conversation history for context (last 10 messages)
+        // Get conversation history including images
         const history = conversation.messages.slice(-10).map(msg => ({
             role: msg.role,
-            content: msg.content
+            content: msg.content,
+            images: msg.images // Pass images if stored
         }));
 
+        // Current message structure for Vertex
+        const currentMessage = {
+            role: 'user',
+            content: message.trim(),
+            images: images // Array of {mimeType, data}
+        };
+
         // Call Vertex AI with the new client
-        const aiResponse = await vertexAIClient.generateChatResponse(history, systemPrompt);
+        // We append current message to history if not saving it first, but conversation.addMessage saves it to DB.
+        // VertexAIClient expects full history including the last message, OR we pass history + last message.
+        // Our updated generateChatResponse splits the last message out.
+        // So we pass history appended with current message.
+
+        const fullConversation = [...history]; // This has the new message because we called conversation.addMessage
+
+        // Wait, conversation.addMessage adds to `conversation.messages` array in memory.
+
+        const aiResponse = await vertexAIClient.generateChatResponse(fullConversation, systemPrompt);
 
         if (!aiResponse.success) {
             throw new Error('Failed to get AI response');
         }
 
         // Add AI response to conversation
-        const tokenCount = aiResponse.usage?.totalTokenCount || 
-                          Math.ceil(aiResponse.content.length / 4); // Approximate tokens
-        
+        const tokenCount = aiResponse.usage?.totalTokenCount ||
+            Math.ceil(aiResponse.content.length / 4); // Approximate tokens
+
         conversation.addMessage('model', aiResponse.content, tokenCount);
 
         // Save conversation

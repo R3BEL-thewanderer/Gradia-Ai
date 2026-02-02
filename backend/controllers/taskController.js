@@ -38,6 +38,22 @@ const createTask = async (req, res, next) => {
             });
         }
 
+        // Validate due date is not in the past (No Time Travel Rule)
+        if (dueDate) {
+            const taskDueDate = new Date(dueDate);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0); // Reset to midnight
+
+            // Allow tasks for 'today' but strict check for 'yesterday'
+            if (taskDueDate < today) {
+                return res.status(400).json({
+                    success: false,
+                    error: 'Cannot create tasks with past due dates',
+                    code: 'INVALID_DATE'
+                });
+            }
+        }
+
         const task = new Task({
             userId,
             title,
@@ -407,6 +423,161 @@ const getCalendarTasks = async (req, res, next) => {
     }
 };
 
+/**
+ * Start task timer
+ * POST /api/tasks/:id/start
+ */
+const startTask = async (req, res, next) => {
+    try {
+        const { id } = req.params;
+        const userId = req.user._id;
+
+        const task = await Task.findOne({ _id: id, userId });
+        if (!task) {
+            return res.status(404).json({ success: false, error: 'Task not found' });
+        }
+
+        // Check if already active
+        if (task.timer.isActive) {
+            return res.status(400).json({ success: false, error: 'Task timer already running' });
+        }
+
+        // Start timer
+        const now = new Date();
+        task.timer.isActive = true;
+        task.timer.startedAt = now;
+        task.timer.pausedAt = null;
+
+        // Set estimated seconds if not set
+        if (!task.timer.estimatedSeconds && task.estimatedMinutes) {
+            task.timer.estimatedSeconds = task.estimatedMinutes * 60;
+        }
+
+        task.status = 'in_progress';
+
+        await task.save();
+
+        res.json({ success: true, task });
+    } catch (error) {
+        next(error);
+    }
+};
+
+/**
+ * Pause task timer
+ * POST /api/tasks/:id/pause
+ */
+const pauseTask = async (req, res, next) => {
+    try {
+        const { id } = req.params;
+        const userId = req.user._id;
+
+        const task = await Task.findOne({ _id: id, userId });
+        if (!task) {
+            return res.status(404).json({ success: false, error: 'Task not found' });
+        }
+
+        if (!task.timer.isActive) {
+            return res.status(400).json({ success: false, error: 'Task timer is not active' });
+        }
+
+        // Calculate elapsed time for this session
+        const now = new Date();
+        const sessionElapsed = Math.floor((now - task.timer.startedAt) / 1000);
+
+        task.timer.isActive = false;
+        task.timer.pausedAt = now;
+        task.timer.totalElapsedSeconds += sessionElapsed;
+
+        await task.save();
+
+        res.json({ success: true, task });
+    } catch (error) {
+        next(error);
+    }
+};
+
+/**
+ * Resume task timer
+ * POST /api/tasks/:id/resume
+ */
+const resumeTask = async (req, res, next) => {
+    try {
+        const { id } = req.params;
+        const userId = req.user._id;
+
+        const task = await Task.findOne({ _id: id, userId });
+        if (!task) {
+            return res.status(404).json({ success: false, error: 'Task not found' });
+        }
+
+        if (task.timer.isActive) {
+            return res.status(400).json({ success: false, error: 'Task timer already running' });
+        }
+
+        // Resume timer
+        const now = new Date();
+        task.timer.isActive = true;
+        task.timer.startedAt = now;
+        task.timer.pausedAt = null;
+
+        await task.save();
+
+        res.json({ success: true, task });
+    } catch (error) {
+        next(error);
+    }
+};
+
+/**
+ * Stop task timer (finish task)
+ * POST /api/tasks/:id/stop
+ */
+const stopTask = async (req, res, next) => {
+    try {
+        const { id } = req.params;
+        const userId = req.user._id;
+
+        const task = await Task.findOne({ _id: id, userId });
+        if (!task) {
+            return res.status(404).json({ success: false, error: 'Task not found' });
+        }
+
+        // Calculate final elapsed time
+        const now = new Date();
+        let finalElapsed = task.timer.totalElapsedSeconds;
+
+        if (task.timer.isActive) {
+            const sessionElapsed = Math.floor((now - task.timer.startedAt) / 1000);
+            finalElapsed += sessionElapsed;
+        }
+
+        // Record the session
+        task.timer.sessions.push({
+            startedAt: task.timer.startedAt,
+            endedAt: now,
+            durationSeconds: finalElapsed - task.timer.totalElapsedSeconds
+        });
+
+        // Update task
+        task.timer.isActive = false;
+        task.timer.totalElapsedSeconds = finalElapsed;
+        task.actualTimeSpent = finalElapsed;
+        task.status = 'completed';
+        task.completedAt = now;
+
+        await task.save();
+
+        res.json({
+            success: true,
+            task: task,
+            timeSpent: finalElapsed
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = {
     createTask,
     getTasks,
@@ -415,5 +586,9 @@ module.exports = {
     deleteTask,
     completeTask,
     getTaskStats,
-    getCalendarTasks
+    getCalendarTasks,
+    startTask,
+    pauseTask,
+    resumeTask,
+    stopTask
 };

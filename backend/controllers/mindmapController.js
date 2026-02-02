@@ -7,7 +7,7 @@ const vertexAIClient = require('../config/vertexAI');
 exports.generateMindMap = async (req, res) => {
     try {
         const { topic, context } = req.body;
-        const userId = req.user.id;
+        const userId = req.user._id;
 
         if (!topic) {
             return res.status(400).json({ error: 'Topic is required' });
@@ -46,23 +46,35 @@ exports.generateMindMap = async (req, res) => {
         const userPrompt = `Topic: ${topic}\nContext: ${context || 'General overview'}`;
 
         // Use Flash model for speed
+        console.log('🧠 [MindMap] Calling Vertex AI Flash...');
         const aiResponse = await vertexAIClient.generateWithFlash(userPrompt, systemInstruction);
-        const parsedData = vertexAIClient.parseJSONResponse(aiResponse);
+        console.log('🧠 [MindMap] AI Response received:', typeof aiResponse, aiResponse?.success);
+
+        // Extract the content string from the response object
+        const contentText = aiResponse.content || aiResponse;
+        console.log('🧠 [MindMap] Content text type:', typeof contentText);
+        console.log('🧠 [MindMap] Content preview:', typeof contentText === 'string' ? contentText.substring(0, 200) : 'NOT A STRING');
+
+        const parsedData = vertexAIClient.parseJSONResponse(contentText);
+        console.log('🧠 [MindMap] Parsed data:', parsedData ? 'success' : 'null');
 
         if (!parsedData || !parsedData.data) {
+            console.error('🧠 [MindMap] Invalid parsed data:', parsedData);
             throw new Error('Failed to parse AI response for mind map');
         }
 
         // Save to DB
+        console.log('🧠 [MindMap] Saving to database...');
         const mindMap = new MindMap({
             userId,
             title: topic,
             topic: topic,
             data: parsedData.data,
-            rawContent: aiResponse
+            rawContent: contentText
         });
 
         await mindMap.save();
+        console.log('🧠 [MindMap] Saved successfully:', mindMap._id);
 
         res.status(201).json({
             success: true,
@@ -71,8 +83,9 @@ exports.generateMindMap = async (req, res) => {
         });
 
     } catch (error) {
-        console.error('Mind Map Generation Error:', error);
-        res.status(500).json({ error: 'Failed to generate mind map' });
+        console.error('🧠 [MindMap] Generation Error:', error.message);
+        console.error('🧠 [MindMap] Full Error:', error);
+        res.status(500).json({ error: 'Failed to generate mind map', details: error.message });
     }
 };
 
@@ -81,7 +94,7 @@ exports.generateMindMap = async (req, res) => {
  */
 exports.getMindMaps = async (req, res) => {
     try {
-        const mindMaps = await MindMap.find({ userId: req.user.id })
+        const mindMaps = await MindMap.find({ userId: req.user._id })
             .select('title topic createdAt')
             .sort({ createdAt: -1 });
 
@@ -98,7 +111,7 @@ exports.getMindMap = async (req, res) => {
     try {
         const mindMap = await MindMap.findOne({
             _id: req.params.id,
-            userId: req.user.id
+            userId: req.user._id
         });
 
         if (!mindMap) {
@@ -121,7 +134,7 @@ exports.saveMindMap = async (req, res) => {
         let mindMap;
         if (id) {
             // Update existing
-            mindMap = await MindMap.findOne({ _id: id, userId: req.user.id });
+            mindMap = await MindMap.findOne({ _id: id, userId: req.user._id });
             if (!mindMap) return res.status(404).json({ error: 'Mind map not found' });
 
             mindMap.data = data;
@@ -140,7 +153,7 @@ exports.saveMindMap = async (req, res) => {
 
 exports.deleteMindMap = async (req, res) => {
     try {
-        await MindMap.deleteOne({ _id: req.params.id, userId: req.user.id });
+        await MindMap.deleteOne({ _id: req.params.id, userId: req.user._id });
         res.json({ success: true });
     } catch (error) {
         res.status(500).json({ error: 'Failed to delete mind map' });

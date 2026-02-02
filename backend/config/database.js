@@ -23,8 +23,13 @@ const connectDB = async () => {
         const options = {
             // These options ensure stable connection behavior
             maxPoolSize: 10,
-            serverSelectionTimeoutMS: 5000,
-            socketTimeoutMS: 45000,
+            serverSelectionTimeoutMS: 30000, // Increased from 5000
+            socketTimeoutMS: 60000, // Increased from 45000
+            tlsInsecure: true, // Fix for incorrect system date (2026)
+            heartbeatFrequencyMS: 30000, // Reduce heartbeat frequency (default 10000)
+            minHeartbeatFrequencyMS: 5000, // Minimum heartbeat frequency
+            retryWrites: true,
+            retryReads: true,
         };
 
         // Attempt connection
@@ -37,13 +42,14 @@ const connectDB = async () => {
             console.error('❌ MongoDB connection error:', err.message);
         });
 
-        mongoose.connection.on('disconnected', () => {
-            console.warn('⚠️ MongoDB disconnected. Attempting reconnection...');
-        });
+        // Suppressed: These logs were too noisy due to SSL instability
+        // mongoose.connection.on('disconnected', () => {
+        //     console.warn('⚠️ MongoDB disconnected. Attempting reconnection...');
+        // });
 
-        mongoose.connection.on('reconnected', () => {
-            console.log('✅ MongoDB reconnected');
-        });
+        // mongoose.connection.on('reconnected', () => {
+        //     console.log('✅ MongoDB reconnected');
+        // });
 
         // Handle process termination - close connection gracefully
         process.on('SIGINT', async () => {

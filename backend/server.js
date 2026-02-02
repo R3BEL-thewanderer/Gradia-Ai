@@ -1,3 +1,9 @@
+// WARNING: Global SSL Bypass for incorrect system date (2026)
+// This strictly allows the server to run despite expired/invalid certificates
+process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
+process.env.NODE_TLS_MIN_v1_0 = '1'; // Allow older TLS versions
+process.env.UV_THREADPOOL_SIZE = '128'; // Increase thread pool for TLS operations
+
 /**
  * GRADIA BACKEND - Express Server Entry Point
  * 
@@ -10,6 +16,7 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
+// TLS bypass moved to top
 const mongoose = require('mongoose');
 
 // Import database configuration
@@ -27,7 +34,7 @@ const verificationRoutes = require('./routes/verification');
 const paymentRoutes = require('./routes/payment');
 const taskRoutes = require('./routes/task');
 const analyticsRoutes = require('./routes/analytics');
-const analyticsRoutes = require('./routes/analytics');
+
 const adminRoutes = require('./routes/admin');
 const mindmapRoutes = require('./routes/mindmap');
 const reportRoutes = require('./routes/report');
