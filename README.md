@@ -10,29 +10,29 @@
 
 <br>
 
-**Gradia** is a comprehensive AI-powered study platform designed to revolutionize the way students learn. Built with modern technologies and integrated with Google's Gemini AI, it provides intelligent study assistance, adaptive quizzes, smart flashcards, and personalized learning experiences.
+**Gradia** is a comprehensive AI-powered study platform **especially designed for neurodivergent students** (ADHD, dyslexia, autism spectrum, and other learning differences). Built with modern technologies and integrated with Google's Gemini AI, it provides intelligent study assistance, adaptive quizzes, smart flashcards, and personalized learning experiences tailored to diverse learning styles.
 
 ---
 
 ## ✨ Features
 
-### 🤖 AI Study Lab
-- **AI Chat Assistant** - Get instant help with homework, concepts, and explanations powered by Gemini 2.5 Pro
-- **Smart Flashcards** - AI-generated flashcard decks with spaced repetition learning
-- **Adaptive Quizzes** - Personalized quizzes that adapt to your learning level
-- **Mind Maps** - Visual concept maps generated from any topic
+### 🤖 AI Study Lab (Neurodivergent-Friendly)
+- **AI Chat Assistant** - Get instant help with homework, concepts, and explanations in simple language powered by Gemini 2.5 (breaks complex topics into digestible chunks)
+- **Smart Flashcards** - AI-generated flashcards with spaced repetition learning (great for ADHD & working memory support)
+- **Adaptive Quizzes** - Personalized quizzes that adapt to your learning level and attention span
+- **Mind Maps** - Visual concept maps for visual learners (helps with executive function)
 
-### 📚 Course Management
-- Organize subjects, chapters, and topics
-- Track progress across all your courses
+### 📚 Course Management (ADHD-Friendly)
+- Organize subjects into bite-sized chapters and topics (reduces overwhelm)
+- Track progress across all your courses with visual indicators
 - Attach files and notes to topics
-- Hierarchical course structure
+- Hierarchical structure makes it easy to break down large topics
 
-### 📅 Study Planner
-- Task management with priorities
-- Calendar integration
-- Study session tracking
-- Daily reminders and goals
+### 📅 Study Planner (Executive Function Support)
+- Task management with priorities and time blocking
+- Calendar integration with visual due dates
+- Study session tracking and break reminders
+- Daily goals and motivation badges for dopamine support
 
 ### 📊 Analytics Dashboard
 - Study time tracking

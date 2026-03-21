@@ -1,6 +1,8 @@
 # Vertex AI Integration Guide for Gradia
 ## Using Service Account Authentication (Iowa Region)
 
+**Gradia: An AI-Powered Learning Platform for Neurodivergent Students**
+
 **Current Production Setup:**
 - **Project ID**: `gradia-485304`
 - **Project Number**: `615695877953`
@@ -9,6 +11,7 @@
 - **Models**: 
   - `gemini-2.5-flash` (Chat, Mind Maps, Reports)
   - `gemini-2.5-pro` (Flashcards, Quizzes)
+- **Purpose**: Deliver accessible, neurodivergent-friendly AI-assisted learning
 
 ---
 

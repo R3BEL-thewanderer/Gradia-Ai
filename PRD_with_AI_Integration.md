@@ -4,7 +4,16 @@
 ---
 
 ## 1. Product Overview
-**Gradia** is an AI-powered educational platform designed to help students organize their studies, access course materials, and leverage **Google's Vertex AI Gemini models** for personalized learning. It serves as a central hub for course management, task tracking, performance analytics, and AI-assisted study tools (Chat, Flashcards, Quizzes, Mind Maps).
+**Gradia** is an AI-powered educational platform **specially designed for neurodivergent students** (ADHD, dyslexia, autism spectrum, and other learning differences) to help them organize their studies, access course materials, and leverage **Google's Vertex AI Gemini models** for personalized learning. It serves as a central hub for course management, task tracking, performance analytics, and AI-assisted study tools (Chat, Flashcards, Quizzes, Mind Maps) built with neurodivergent-friendly features.
+
+### 1.0.1 Neurodivergent-Friendly Design Philosophy
+- **Break Down Information**: Complex topics are automatically broken into digestible chunks
+- **Executive Function Support**: Task management, time blocking, and visual progress tracking
+- **Multiple Learning Modalities**: Text, visual (mind maps), audio-friendly chat, and interactive quizzes
+- **Spaced Repetition**: Flashcards use scientifically-proven spacing algorithm for better retention
+- **ADHD Support**: Dopamine-friendly features (badges, progress visualization, short-form content)
+- **Accessibility**: High contrast mode, dyslexia-friendly fonts, adjustable text sizes
+- **Low Distraction Environment**: Minimal UI clutter, focus modes, customizable notification settings
 
 ### 1.1 Infrastructure
 - **Cloud Platform**: Google Cloud Platform (GCP)
@@ -19,15 +28,16 @@
 ### 1.2 Pricing Structure
 | Plan | Price/Month | Target Audience | Chat/Day | Flashcards/Day | Quiz/Day | Mind Maps/Day | Weekly Report |
 |------|-------------|----------------|----------|----------------|----------|---------------|---------------|
-| **Free** | ₹0 | Trial users | 10 | 2/week | ❌ | 1/week | Monthly (no AI) |
-| **Pro** | ₹249 | Regular students | 50 | 5 | 3 | 2 | AI-powered |
-| **Student** | ₹399 | Verified students* | 150 | 15 | 8 | 5 | Advanced AI |
-| **Elite** | ₹499 | Premium users | 150 | 15 | 8 | 5 | Advanced AI + Priority Support |
+| **Free** | ₹0 | Neurodivergent students (trial), all learners | 10 | 2/week | ❌ | 1/week | Monthly (no AI) |
+| **Pro** | ₹249 | Working students, part-time learners | 50 | 5 | 3 | 2 | AI-powered |
+| **Student** | ₹399 | Verified neurodivergent students, full-time students* | 150 | 15 | 8 | 5 | Advanced AI |
+| **Elite** | ₹499 | Premium users, tutors, educators | 150 | 15 | 8 | 5 | Advanced AI + Priority Support |
 
 **\*Student Plan Verification Requirements:**
 - Valid student ID card (school/college)
 - Current bonafide certificate
-- Selfie with student ID card visible
+- **OR** Neurodiversity verification (ADHD/dyslexia/autism diagnosis letter or IEP documentation)
+- Selfie with ID visible
 - Manual admin review (24-48 hour turnaround)
 
 ---
