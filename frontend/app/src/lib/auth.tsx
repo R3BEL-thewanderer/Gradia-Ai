@@ -14,6 +14,7 @@ interface AuthContextType {
     error: string | null;
     login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
     register: (name: string, email: string, password: string) => Promise<{ success: boolean; error?: string }>;
+    googleLogin: (code: string) => Promise<{ success: boolean; error?: string; isNewUser?: boolean }>;
     logout: () => void;
     clearError: () => void;
 }
@@ -39,7 +40,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
             const result = await authApi.me();
             if (result.success && result.data) {
-                setUser(result.data);
+                // me() returns { user: {...} } — extract the user object
+                const userData = (result.data as any).user || result.data;
+                setUser(userData);
                 setToken(storedToken);
             } else {
                 // Token is invalid, clear it
@@ -94,6 +97,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return { success: false, error: errorMsg };
     }, []);
 
+    const googleLogin = useCallback(async (code: string) => {
+        setError(null);
+        const result = await authApi.googleAuth(code, '', '', '');
+
+        if (result.success && result.data) {
+            const { token: newToken, user: userData, isNewUser } = result.data as any;
+            localStorage.setItem('gradia_token', newToken);
+            localStorage.setItem('gradia_user', JSON.stringify(userData));
+            setToken(newToken);
+            setUser(userData);
+            return { success: true, isNewUser: !!isNewUser };
+        }
+
+        const errorMsg = result.errors
+            ? result.errors.map((e) => e.msg).join('. ')
+            : result.error || 'Google login failed';
+        setError(errorMsg);
+        return { success: false, error: errorMsg };
+    }, []);
+
     const logout = useCallback(() => {
         // Fire-and-forget the server-side logout
         authApi.logout().catch(() => { });
@@ -107,7 +130,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     return (
         <AuthContext.Provider
-            value={{ user, token, isAuthenticated, isLoading, error, login, register, logout, clearError }}
+            value={{ user, token, isAuthenticated, isLoading, error, login, register, googleLogin, logout, clearError }}
         >
             {children}
         </AuthContext.Provider>

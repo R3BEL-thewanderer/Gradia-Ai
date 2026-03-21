@@ -1,205 +1,154 @@
 # Vertex AI Integration Guide for Gradia
-## Using API Key Authentication (Mumbai Region)
+## Using Service Account Authentication (Iowa Region)
 
-Based on your setup:
-- **Project ID**: `ekram-bot`
-- **Location**: `asia-south1` (Mumbai)
-- **API Key**: Generated (from screenshot)
-
----
-
-## Authentication Method Comparison
-
-### Method 1: API Key (REST API) ✅ RECOMMENDED FOR YOU
-**Pros:**
-- Simpler setup (no JSON file needed)
-- Works directly with REST API
-- Easy to deploy
-
-**Cons:**
-- Less features than SDK
-- Need to construct HTTP requests manually
-
-### Method 2: Service Account (SDK)
-**Pros:**
-- Official SDK with better abstractions
-- More features and easier code
-
-**Cons:**
-- Requires downloading service account JSON
-- More complex authentication flow
+**Current Production Setup:**
+- **Project ID**: `gradia-485304`
+- **Project Number**: `615695877953`
+- **Location**: `us-central1` (Iowa, USA)
+- **Authentication**: Service Account JSON (gradia-service-account.json)
+- **Models**: 
+  - `gemini-2.5-flash` (Chat, Mind Maps, Reports)
+  - `gemini-2.5-pro` (Flashcards, Quizzes)
 
 ---
 
-## Implementation for Gradia (Using API Key)
+## Authentication Method: Service Account (SDK)
+
+### Why Service Account?
+✅ **Advantages:**
+- Official Google Cloud SDK support
+- Better abstractions and error handling
+- More secure (credentials not exposed in code)
+- Better for server-side applications
+- Production-ready and battle-tested
+
+---
+
+## Implementation for Gradia (Service Account Auth)
 
 ### Step 1: Backend Setup
 
 #### Install Dependencies
 ```bash
-npm install express dotenv axios jsonwebtoken mongoose bcrypt express-validator cors
+cd backend
+npm install
+# Key packages:
+# - @google-cloud/vertexai (for Vertex AI)
+# - @google-cloud/storage (for file uploads)
+# - express, mongoose, jsonwebtoken, bcrypt, dotenv
 ```
+
+#### Service Account Credentials
+1. Download `gradia-service-account.json` from GCP Console
+2. Place it in `backend/config/gradia-service-account.json`
+3. **IMPORTANT**: Add to `.gitignore` (never commit credentials!)
 
 #### Create `.env` File
 ```env
 # Google Cloud Vertex AI
-GOOGLE_CLOUD_PROJECT_ID=ekram-bot
-GOOGLE_CLOUD_LOCATION=asia-south1
-VERTEX_AI_API_KEY=your-actual-api-key-here
+GOOGLE_CLOUD_PROJECT_ID=gradia-485304
+GOOGLE_CLOUD_LOCATION=us-central1
+GOOGLE_APPLICATION_CREDENTIALS=./config/gradia-service-account.json
 
 # MongoDB
-MONGODB_URI=mongodb://localhost:27017/gradia
+MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/gradia
 
 # JWT Authentication
 JWT_SECRET=your-super-secret-jwt-key-change-this
+JWT_EXPIRE=7days
+
+# Google Cloud Storage
+GOOGLE_CLOUD_STORAGE_BUCKET=gradia-user-uploads
+
+# Razorpay Payment
+RAZORPAY_KEY_ID=rzp_key_xxxxx
+RAZORPAY_KEY_SECRET=rzp_secret_xxxxx
 
 # Server
 PORT=5000
-NODE_ENV=development
+NODE_ENV=production
 ```
 
 ---
 
-### Step 2: Create Vertex AI Helper Module
+### Step 2: Vertex AI Client Configuration
 
-Create `backend/utils/vertexAI.js`:
+The Vertex AI client is already configured in `backend/config/vertexAI.js`. Key components:
 
+#### Initialization
 ```javascript
-const axios = require('axios');
+const { VertexAI } = require('@google-cloud/vertexai');
 
-class VertexAIClient {
-  constructor() {
-    this.projectId = process.env.GOOGLE_CLOUD_PROJECT_ID;
-    this.location = process.env.GOOGLE_CLOUD_LOCATION;
-    this.apiKey = process.env.VERTEX_AI_API_KEY;
-    
-    // Base URL for Vertex AI REST API
-    this.baseUrl = 'https://aiplatform.googleapis.com/v1';
-  }
+const vertexAI = new VertexAI({
+  project: process.env.GOOGLE_CLOUD_PROJECT_ID,    // gradia-485304
+  location: process.env.GOOGLE_CLOUD_LOCATION,      // us-central1
+  keyFilename: process.env.GOOGLE_APPLICATION_CREDENTIALS
+});
+```
 
-  /**
-   * Generate content using Gemini Flash model
-   * Use for: AI Chat, Mind Maps
-   */
-  async generateWithFlash(prompt, systemInstruction = '') {
-    return this._generateContent('gemini-2.5-flash-002', prompt, systemInstruction);
-  }
+#### Model Configuration
+```javascript
+// Gemini Flash (Fast, cost-effective)
+const flashModel = vertexAI.preview.getGenerativeModel({
+  model: 'gemini-2.5-flash',
+  generationConfig: {
+    maxOutputTokens: 8192,
+    temperature: 0.7,
+    topP: 0.95,
+  },
+  safetySettings: [
+    { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_MEDIUM_AND_ABOVE' },
+    { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_MEDIUM_AND_ABOVE' },
+    { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_MEDIUM_AND_ABOVE' },
+    { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_MEDIUM_AND_ABOVE' },
+  ],
+});
 
-  /**
-   * Generate content using Gemini Pro model
-   * Use for: Flashcards, Quizzes
-   */
-  async generateWithPro(prompt, systemInstruction = '') {
-    return this._generateContent('gemini-2.5-pro-002', prompt, systemInstruction);
-  }
+// Gemini Pro (Superior reasoning)
+const proModel = vertexAI.preview.getGenerativeModel({
+  model: 'gemini-2.5-pro',
+  generationConfig: {
+    maxOutputTokens: 8192,
+    temperature: 0.3,  // Lower for factual content
+    topP: 0.9,
+  },
+  // Same safety settings...
+});
+```
 
-  /**
-   * Internal method to call Vertex AI API
-   */
-  async _generateContent(model, prompt, systemInstruction) {
-    const endpoint = `${this.baseUrl}/projects/${this.projectId}/locations/${this.location}/publishers/google/models/${model}:generateContent`;
-    
-    const requestBody = {
-      contents: [
-        {
-          role: 'user',
-          parts: [
-            {
-              text: prompt
-            }
-          ]
-        }
-      ],
-      generationConfig: {
-        temperature: 0.7,
-        topP: 0.8,
-        topK: 40,
-        maxOutputTokens: 2048,
-      }
-    };
+#### Method Implementations
 
-    // Add system instruction if provided
-    if (systemInstruction) {
-      requestBody.systemInstruction = {
-        parts: [{ text: systemInstruction }]
-      };
-    }
-
-    try {
-      const response = await axios.post(
-        `${endpoint}?key=${this.apiKey}`,
-        requestBody,
-        {
-          headers: {
-            'Content-Type': 'application/json'
-          }
-        }
-      );
-
-      // Extract text from response
-      const content = response.data.candidates[0].content.parts[0].text;
-      return {
-        success: true,
-        content: content,
-        raw: response.data
-      };
-    } catch (error) {
-      console.error('Vertex AI Error:', error.response?.data || error.message);
-      throw new Error('AI generation failed: ' + (error.response?.data?.error?.message || error.message));
-    }
-  }
-
-  /**
-   * Streaming response for chat (Server-Sent Events)
-   */
-  async streamWithFlash(prompt, systemInstruction, onChunk) {
-    const endpoint = `${this.baseUrl}/projects/${this.projectId}/locations/${this.location}/publishers/google/models/gemini-2.5-flash-002:streamGenerateContent`;
-    
-    const requestBody = {
-      contents: [
-        {
-          role: 'user',
-          parts: [{ text: prompt }]
-        }
-      ],
-      generationConfig: {
-        temperature: 0.7,
-        maxOutputTokens: 2048,
-      }
-    };
-
-    if (systemInstruction) {
-      requestBody.systemInstruction = {
-        parts: [{ text: systemInstruction }]
-      };
-    }
-
-    try {
-      const response = await axios.post(
-        `${endpoint}?key=${this.apiKey}&alt=sse`,
-        requestBody,
-        {
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          responseType: 'stream'
-        }
-      );
-
-      return response.data;
-    } catch (error) {
-      console.error('Streaming Error:', error.response?.data || error.message);
-      throw new Error('Streaming failed');
-    }
-  }
+**Generate with Flash (Chat, Mind Maps):**
+```javascript
+async generateWithFlash(prompt, systemInstruction = '') {
+  const response = await this.flashModel.generateContent({
+    contents: [{
+      role: 'user',
+      parts: [{ text: prompt }]
+    }],
+    systemInstruction: systemInstruction
+  });
+  return response.response.candidates[0].content.parts[0].text;
 }
+```
 
-module.exports = new VertexAIClient();
+**Generate with Pro (Flashcards, Quizzes):**
+```javascript
+async generateWithPro(prompt, systemInstruction = '') {
+  const response = await this.proModel.generateContent({
+    contents: [{
+      role: 'user',
+      parts: [{ text: prompt }]
+    }],
+    systemInstruction: systemInstruction
+  });
+  return response.response.candidates[0].content.parts[0].text;
+}
 ```
 
 ---
 
-### Step 3: Implement AI Endpoints
+### Step 3: API Endpoints Implementation
 
 Create `backend/routes/ai.js`:
 
@@ -341,214 +290,344 @@ Format:
 // ============================================
 // QUIZ GENERATION (Gemini Pro)
 // ============================================
-router.post('/quiz/generate', authenticateToken, checkUsageLimit('quizzes'), async (req, res) => {
-  try {
-    const { subject, topicId, topicTitle, numberOfQuestions, difficulty, questionTypes, educationLevel } = req.body;
+---
 
-    const systemInstruction = `You are a quiz generation expert for Gradia's Test Mode.
+### Step 3: API Endpoints Implementation
 
-Create ${numberOfQuestions} ${difficulty} difficulty questions about: "${topicTitle}"
-Subject: ${subject}
-Education level: ${educationLevel || 'high school'}
-Question types: ${questionTypes.join(', ')}
+All AI endpoints are implemented in `backend/routes/aiChat.js`, `backend/routes/flashcard.js`, `backend/routes/quiz.js`, and `backend/routes/mindmap.js`.
 
-Requirements:
-1. Ensure questions are challenging but fair for the specified difficulty
-2. For multiple choice: provide 4 options with only 1 correct answer
-3. Avoid obvious/trick questions - test genuine understanding
-4. Include brief explanations for correct answers
-5. Cover diverse aspects of the topic
-6. Ensure factual accuracy
+#### AI Chat Endpoint
+```
+POST /api/ai/chat
+```
 
-CRITICAL: Return ONLY a valid JSON array. No markdown, no explanations.
-
-Format:
-[
-  {
-    "type": "multiple_choice|true_false|short_answer",
-    "question": "question text",
-    "options": ["option1", "option2", "option3", "option4"],
-    "correctAnswer": 0,
-    "explanation": "why this is correct"
-  }
-]
-
-For true/false questions, use options: ["True", "False"] with correctAnswer as 0 or 1.`;
-
-    const prompt = `Generate ${numberOfQuestions} quiz questions for: ${topicTitle}`;
-
-    const result = await vertexAI.generateWithPro(prompt, systemInstruction);
-
-    // Parse JSON response
-    let questions;
-    try {
-      const cleanedContent = result.content
-        .replace(/```json/g, '')
-        .replace(/```/g, '')
-        .trim();
-      
-      questions = JSON.parse(cleanedContent);
-    } catch (parseError) {
-      throw new Error('AI returned invalid JSON format');
-    }
-
-    // Update user's daily usage
-    await updateUsage(req.user._id, 'quizzes', numberOfQuestions);
-
-    res.json({
-      success: true,
-      quiz: {
-        id: `quiz_${Date.now()}`,
-        title: `${topicTitle} - ${difficulty} Quiz`,
-        questions: questions
-      }
-    });
-
-  } catch (error) {
-    console.error('Quiz Generation Error:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Failed to generate quiz. Please try again.',
-      code: 'QUIZ_ERROR'
-    });
-  }
-});
-
-// ============================================
-// MIND MAP GENERATION (Gemini Flash)
-// ============================================
-router.post('/mindmap/generate', authenticateToken, checkUsageLimit('mindmaps'), async (req, res) => {
-  try {
-    const { topicId, topicTitle, depth } = req.body;
-
-    const systemInstruction = `You are a mind map generation specialist for Gradia.
-
-Create a hierarchical mind map for: "${topicTitle}"
-Depth: ${depth || 3} levels
-
-Requirements:
-1. Start with the central topic
-2. Identify 4-6 main branches (key aspects/themes)
-3. For each branch, create ${depth - 1} levels of sub-concepts
-4. Use clear, concise labels (2-5 words per node)
-5. Ensure logical hierarchy and relationships
-6. Cover breadth and depth of the topic
-
-CRITICAL: Return ONLY a valid JSON object. No markdown, no explanations.
-
-Format:
+**Request:**
+```json
 {
-  "central": "central topic",
-  "branches": [
+  "message": "Explain photosynthesis",
+  "conversationId": "conv_123",
+  "context": {
+    "type": "topic",
+    "id": "topic_456"
+  }
+}
+```
+
+**Response:**
+```json
+{
+  "success": true,
+  "response": "AI-generated answer...",
+  "conversationId": "conv_123"
+}
+```
+
+#### Flashcard Generation Endpoint
+```
+POST /api/ai/flashcards/generate
+```
+
+**Request:**
+```json
+{
+  "topicId": "topic_456",
+  "topicTitle": "Cell Division",
+  "numberOfCards": 10,
+  "difficulty": "intermediate",
+  "educationLevel": "high_school"
+}
+```
+
+**Response:**
+```json
+{
+  "success": true,
+  "flashcards": [
     {
-      "label": "main branch",
-      "subnodes": [
-        {
-          "label": "sub-concept",
-          "subnodes": []
-        }
-      ]
+      "id": "fc_001",
+      "front": "What are the phases of mitosis?",
+      "back": "Prophase, Metaphase, Anaphase, Telophase",
+      "difficulty": "medium"
     }
   ]
-}`;
-
-    const prompt = `Generate a mind map for: ${topicTitle}`;
-
-    const result = await vertexAI.generateWithFlash(prompt, systemInstruction);
-
-    // Parse JSON response
-    let mindmap;
-    try {
-      const cleanedContent = result.content
-        .replace(/```json/g, '')
-        .replace(/```/g, '')
-        .trim();
-      
-      mindmap = JSON.parse(cleanedContent);
-    } catch (parseError) {
-      throw new Error('AI returned invalid JSON format');
-    }
-
-    // Update user's daily usage
-    await updateUsage(req.user._id, 'mindmaps');
-
-    res.json({
-      success: true,
-      mindmap: mindmap
-    });
-
-  } catch (error) {
-    console.error('Mind Map Generation Error:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Failed to generate mind map. Please try again.',
-      code: 'MINDMAP_ERROR'
-    });
-  }
-});
-
-// Helper function to update usage (implement based on your DB schema)
-async function updateUsage(userId, feature, count = 1) {
-  // TODO: Implement actual database update
-  // Example: await User.updateOne(
-  //   { _id: userId },
-  //   { $inc: { [`aiUsage.${feature}.daily`]: count } }
-  // );
 }
+```
 
-module.exports = router;
+#### Quiz Generation Endpoint
+```
+POST /api/ai/quiz/generate
+```
+
+**Request:**
+```json
+{
+  "topicTitle": "Newton's Laws",
+  "numberOfQuestions": 10,
+  "difficulty": "hard",
+  "questionTypes": ["multiple_choice"],
+  "educationLevel": "college"
+}
+```
+
+**Response:**
+```json
+{
+  "success": true,
+  "quiz": {
+    "id": "quiz_001",
+    "questions": [
+      {
+        "id": "q1",
+        "type": "multiple_choice",
+        "question": "F = ma is:",
+        "options": ["Force formula", "Newton's 2nd Law", "Both A and B"],
+        "correctAnswer": 2,
+        "explanation": "..."
+      }
+    ]
+  }
+}
+```
+
+#### Mind Map Generation Endpoint
+```
+POST /api/ai/mindmap/generate
+```
+
+**Request:**
+```json
+{
+  "topicTitle": "World War II",
+  "depth": 3
+}
 ```
 
 ---
 
-### Step 4: Create Rate Limiter Middleware
+### Step 4: Rate Limiting (Subscription-Based)
 
-Create `backend/middleware/rateLimiter.js`:
+Rate limits are enforced by subscription plan in `backend/middleware/rateLimiter.js`:
+
+| Plan | Chat | Flashcards | Quizzes | Mind Maps |
+|------|------|------------|---------|-----------|
+| Free | Blocked | Blocked | Blocked | Blocked |
+| Pro | 50/day | 5/day | 3/day | 2/day |
+| Student | 150/day | 15/day | 8/day | 5/day |
+| Elite | Unlimited | Unlimited | Unlimited | Unlimited |
+
+---
+
+### Step 5: File Upload Integration
+
+For uploading files to Google Cloud Storage:
 
 ```javascript
-const User = require('../models/User');
+// backend/config/storage.js
+const { Storage } = require('@google-cloud/storage');
 
-// Subscription limits
-const LIMITS = {
-  free: {
-    chat: 0,
-    flashcards: 0,
-    quizzes: 0,
-    mindmaps: 0
-  },
-  pro: {
-    chat: 100,
-    flashcards: 50,
-    quizzes: 20,
-    mindmaps: 5
-  },
-  elite: {
-    chat: Infinity,
-    flashcards: Infinity,
-    quizzes: Infinity,
-    mindmaps: Infinity
+const storage = new Storage({
+  projectId: process.env.GOOGLE_CLOUD_PROJECT_ID,
+  keyFilename: process.env.GOOGLE_APPLICATION_CREDENTIALS
+});
+
+const bucket = storage.bucket(process.env.GOOGLE_CLOUD_STORAGE_BUCKET);
+```
+
+**Upload Example:**
+```javascript
+const filePath = `users/${userId}/documents/${fileName}`;
+await bucket.file(filePath).save(fileBuffer);
+```
+
+---
+
+### Step 6: MongoDB Connection
+
+```javascript
+// backend/config/database.js
+const mongoose = require('mongoose');
+
+const connectDB = async () => {
+  try {
+    await mongoose.connect(process.env.MONGODB_URI, {
+      useNewUrlParser: true,
+      useUnifiedTopology: true
+    });
+    console.log('✅ MongoDB connected');
+  } catch (error) {
+    console.error('❌ MongoDB connection failed:', error.message);
+    process.exit(1);
   }
 };
 
-async function checkUsageLimit(feature) {
-  return async (req, res, next) => {
-    try {
-      const user = await User.findById(req.user._id);
-      
-      // Check if subscription is active
-      if (user.subscription.plan === 'free') {
-        return res.status(403).json({
-          success: false,
-          error: 'This feature requires a paid subscription.',
-          code: 'SUBSCRIPTION_REQUIRED',
-          upgradeUrl: '/pricing'
-        });
-      }
+module.exports = connectDB;
+```
 
-      const userPlan = user.subscription.plan;
-      const limit = LIMITS[userPlan][feature];
+---
 
-      // Check if limit is reached
+### Step 7: Error Handling
+
+All AI endpoints implement consistent error handling:
+
+```javascript
+{
+  "success": false,
+  "error": "Human-readable error message",
+  "code": "ERROR_CODE",
+  "details": "Additional context"
+}
+```
+
+**Common Error Codes:**
+- `AI_UNAVAILABLE` - Vertex AI service not configured
+- `SUBSCRIPTION_REQUIRED` - User needs paid plan
+- `RATE_LIMIT_EXCEEDED` - Daily limit reached
+- `INVALID_REQUEST` - Missing/invalid parameters
+- `FILE_TOO_LARGE` - File exceeds 10MB limit
+- `FILE_PARSE_ERROR` - Cannot extract text from file
+
+---
+
+### Step 8: Testing the Integration
+
+#### Using cURL to test Chat endpoint:
+```bash
+curl -X POST http://localhost:5000/api/ai/chat \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "message": "Explain photosynthesis in simple terms",
+    "context": {
+      "type": "topic",
+      "id": "topic_456"
+    }
+  }'
+```
+
+#### Expected Response:
+```json
+{
+  "success": true,
+  "response": "Photosynthesis is the process where plants convert sunlight into chemical energy..."
+}
+```
+
+---
+
+## Deployment
+
+### Cloud Run (Recommended)
+```bash
+# Build Docker image
+docker build -t gradia-backend .
+
+# Push to Google Container Registry
+docker tag gradia-backend gcr.io/gradia-485304/gradia-backend
+docker push gcr.io/gradia-485304/gradia-backend
+
+# Deploy to Cloud Run
+gcloud run deploy gradia-backend \
+  --image gcr.io/gradia-485304/gradia-backend \
+  --platform managed \
+  --region us-central1 \
+  --allow-unauthenticated
+```
+
+### Dockerfile
+```dockerfile
+FROM node:18-alpine
+
+WORKDIR /app
+COPY package*.json ./
+RUN npm install --production
+
+COPY . .
+
+EXPOSE 5000
+CMD ["node", "server.js"]
+```
+
+---
+
+## Scaling & Cost Optimization
+
+### Caching Strategy
+For frequently requested content, consider implementing Redis caching:
+```javascript
+const redis = require('redis');
+const client = redis.createClient();
+
+// Cache successful responses for 24 hours
+await client.setex(`flashcards:${topicId}`, 86400, JSON.stringify(result));
+```
+
+### Cost Breakdown (Estimated Monthly)
+- Gemini Flash: ~₹15-50/month (chat, mind maps)
+- Gemini Pro: ~₹500-1000/month (flashcards, quizzes)
+- Cloud Storage: ~₹20-50/month (uploads)
+- Cloud Run: ~₹100-500/month (compute)
+- MongoDB Atlas: ~₹50-200/month (depending on usage)
+
+**Total estimated monthly cost: ₹700-1800 (~$8-22 USD)**
+
+---
+
+## Troubleshooting
+
+### Common Issues
+
+**1. "Service Account credentials not found"**
+```
+Solution: Ensure GOOGLE_APPLICATION_CREDENTIALS points to correct JSON file
+Check: ls -la backend/config/gradia-service-account.json
+```
+
+**2. "Project not found: gradia-485304"**
+```
+Solution: Verify project ID in GCP Console
+Command: gcloud projects list
+```
+
+**3. "Location us-central1 not supported for model gemini-2.5-flash"**
+```
+Solution: Verify model availability in region
+Command: gcloud ai models list --location us-central1
+```
+
+**4. "Quota exceeded"**
+```
+Solution: Check GCP Console Quotas & System Quotas
+Increase quota or wait for reset (typically daily)
+```
+
+---
+
+## Security Best Practices
+
+1. ✅ Never commit `gradia-service-account.json` to Git
+2. ✅ Use environment variables for all sensitive data
+3. ✅ Rotate service account keys regularly
+4. ✅ Enable audit logging in GCP Console
+5. ✅ Implement rate limiting per user
+6. ✅ Validate all user inputs server-side
+7. ✅ Use CORS appropriately for frontend domains
+8. ✅ Implement request signing for Cloud Storage
+
+---
+
+## Additional Resources
+
+- [Google Vertex AI Documentation](https://cloud.google.com/vertex-ai/docs)
+- [Gemini API Reference](https://ai.google.dev/tutorials/rest_quickstart)
+- [Cloud Storage Node.js Client](https://cloud.google.com/nodejs/docs/reference/storage/latest)
+- [Express.js Guide](https://expressjs.com/)
+- [Mongoose Documentation](https://mongoosejs.com/)
+
+---
+
+**Last Updated**: March 21, 2026
+**Status**: Production Ready
+**Supported Models**: Gemini 2.5 Flash, Gemini 2.5 Pro
       if (limit !== Infinity) {
         const usage = user.aiUsage[feature]?.daily || 0;
         

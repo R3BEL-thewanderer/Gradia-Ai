@@ -1,4 +1,5 @@
 import { useRef, useLayoutEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { motion } from 'framer-motion';
@@ -11,6 +12,7 @@ interface FinalCTASectionProps {
 }
 
 const FinalCTASection = ({ className = '' }: FinalCTASectionProps) => {
+  const navigate = useNavigate();
   const sectionRef = useRef<HTMLElement>(null);
   const ctaRef = useRef<HTMLDivElement>(null);
   const footerRef = useRef<HTMLDivElement>(null);
@@ -111,6 +113,7 @@ const FinalCTASection = ({ className = '' }: FinalCTASectionProps) => {
             <motion.button
               whileHover={{ scale: 1.02, y: -2 }}
               whileTap={{ scale: 0.98 }}
+              onClick={() => navigate('/register')}
               className="px-8 py-4 bg-[#2B3C43] text-[#F6F7FB] font-semibold rounded-full flex items-center justify-center gap-2 hover:bg-[#3a4f58] transition-colors shadow-lg"
             >
               Get Started Free

@@ -46,9 +46,14 @@ const loginValidation = [
 ];
 
 const googleAuthValidation = [
+    body('code')
+        .optional()
+        .isString().withMessage('Authorization code must be a string'),
     body('googleId')
-        .notEmpty().withMessage('Google ID is required'),
+        .optional()
+        .isString().withMessage('Google ID must be a string'),
     body('email')
+        .optional()
         .isEmail().withMessage('Valid email is required')
         .normalizeEmail(),
     body('name')

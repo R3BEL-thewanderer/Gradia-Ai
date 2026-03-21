@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { GoogleOAuthProvider } from '@react-oauth/google';
 import { AuthProvider, useAuth } from './lib/auth';
 import './App.css';
 
@@ -31,21 +32,21 @@ const PageLoader = () => (
   </div>
 );
 
-// Protected route component (TEMPORARILY BYPASSED FOR PREVIEW)
+// Protected route component
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
-  // const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading } = useAuth();
 
-  // if (isLoading) {
-  //   return (
-  //     <div className="min-h-screen bg-[#2B3C43] flex items-center justify-center">
-  //       <div className="w-10 h-10 border-3 border-[#F4B23A] border-t-transparent rounded-full animate-spin" />
-  //     </div>
-  //   );
-  // }
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-[#2B3C43] flex items-center justify-center">
+        <div className="w-10 h-10 border-3 border-[#F4B23A] border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
 
-  // if (!isAuthenticated) {
-  //   return <Navigate to="/login" replace />;
-  // }
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
 
   return <>{children}</>;
 };
@@ -71,47 +72,49 @@ const PublicRoute = ({ children }: { children: React.ReactNode }) => {
 
 function App() {
   return (
-    <AuthProvider>
-      <Router>
-        <Suspense fallback={<PageLoader />}>
-          <Routes>
-            {/* Public routes */}
-            <Route path="/" element={<LandingPage />} />
-            <Route path="/login" element={
-              <PublicRoute>
-                <LoginPage />
-              </PublicRoute>
-            } />
-            <Route path="/register" element={
-              <PublicRoute>
-                <RegisterPage />
-              </PublicRoute>
-            } />
+    <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}>
+      <AuthProvider>
+        <Router>
+          <Suspense fallback={<PageLoader />}>
+            <Routes>
+              {/* Public routes */}
+              <Route path="/" element={<LandingPage />} />
+              <Route path="/login" element={
+                <PublicRoute>
+                  <LoginPage />
+                </PublicRoute>
+              } />
+              <Route path="/register" element={
+                <PublicRoute>
+                  <RegisterPage />
+                </PublicRoute>
+              } />
 
-            {/* Dashboard routes - all lazy-loaded */}
-            <Route path="/dashboard" element={
-              <ProtectedRoute>
-                <DashboardLayout />
-              </ProtectedRoute>
-            }>
-              <Route index element={<DashboardPage />} />
-              <Route path="courses" element={<CoursesPage />} />
-              <Route path="calendar" element={<CalendarPage />} />
-              <Route path="analytics" element={<AnalyticsPage />} />
-              <Route path="ai-chat" element={<AIChatPage />} />
-              <Route path="flashcards" element={<FlashcardsPage />} />
-              <Route path="quiz" element={<QuizPage />} />
-              <Route path="mindmap" element={<MindMapPage />} />
-              <Route path="settings" element={<SettingsPage />} />
-              <Route path="pricing" element={<PricingPage />} />
-            </Route>
+              {/* Dashboard routes - all lazy-loaded */}
+              <Route path="/dashboard" element={
+                <ProtectedRoute>
+                  <DashboardLayout />
+                </ProtectedRoute>
+              }>
+                <Route index element={<DashboardPage />} />
+                <Route path="courses" element={<CoursesPage />} />
+                <Route path="calendar" element={<CalendarPage />} />
+                <Route path="analytics" element={<AnalyticsPage />} />
+                <Route path="ai-chat" element={<AIChatPage />} />
+                <Route path="flashcards" element={<FlashcardsPage />} />
+                <Route path="quiz" element={<QuizPage />} />
+                <Route path="mindmap" element={<MindMapPage />} />
+                <Route path="settings" element={<SettingsPage />} />
+                <Route path="pricing" element={<PricingPage />} />
+              </Route>
 
-            {/* Fallback */}
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </Suspense>
-      </Router>
-    </AuthProvider>
+              {/* Fallback */}
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </Suspense>
+        </Router>
+      </AuthProvider>
+    </GoogleOAuthProvider>
   );
 }
 

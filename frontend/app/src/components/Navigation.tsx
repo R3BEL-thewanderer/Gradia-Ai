@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 
 const Navigation = () => {
+  const navigate = useNavigate();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -75,6 +77,7 @@ const Navigation = () => {
               <motion.button
                 whileHover={{ scale: 1.02, y: -1 }}
                 whileTap={{ scale: 0.98 }}
+                onClick={() => navigate('/login')}
                 className="px-5 py-2.5 text-[#F6F7FB] text-sm font-medium rounded-full border border-[rgba(246,247,251,0.2)] hover:border-[rgba(246,247,251,0.4)] hover:bg-[rgba(246,247,251,0.05)] transition-all duration-300"
               >
                 Sign In
@@ -82,6 +85,7 @@ const Navigation = () => {
               <motion.button
                 whileHover={{ scale: 1.02, y: -2 }}
                 whileTap={{ scale: 0.98 }}
+                onClick={() => navigate('/register')}
                 className="px-5 py-2.5 bg-[#F4B23A] text-[#2B3C43] text-sm font-semibold rounded-full hover:shadow-[0_8px_30px_rgba(244,178,58,0.35)] transition-all duration-300"
               >
                 Get Started
@@ -123,10 +127,10 @@ const Navigation = () => {
                 </motion.button>
               ))}
               <div className="flex flex-col gap-4 mt-8">
-                <button className="w-full py-4 text-[#F6F7FB] text-lg font-medium rounded-full border border-[rgba(246,247,251,0.2)]">
+                <button onClick={() => { setIsMobileMenuOpen(false); navigate('/login'); }} className="w-full py-4 text-[#F6F7FB] text-lg font-medium rounded-full border border-[rgba(246,247,251,0.2)]">
                   Sign In
                 </button>
-                <button className="w-full py-4 bg-[#F4B23A] text-[#2B3C43] text-lg font-semibold rounded-full">
+                <button onClick={() => { setIsMobileMenuOpen(false); navigate('/register'); }} className="w-full py-4 bg-[#F4B23A] text-[#2B3C43] text-lg font-semibold rounded-full">
                   Get Started
                 </button>
               </div>

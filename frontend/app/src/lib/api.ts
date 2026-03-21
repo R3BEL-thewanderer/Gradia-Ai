@@ -68,7 +68,9 @@ export async function apiClient<T = unknown>(
             };
         }
 
-        return { success: true, data: data as T };
+        // Backend wraps all responses in { success, data: {...}, error, ... }
+        // Extract the inner `data` field so consumers get the actual payload
+        return { success: true, data: (data.data !== undefined ? data.data : data) as T };
     } catch (error) {
         console.error('API Error:', error);
         return {
@@ -124,12 +126,16 @@ export const authApi = {
             skipAuth: true,
         }),
 
-    googleAuth: (googleId: string, email: string, name: string, profilePicture?: string) =>
-        apiClient<LoginResponse>('/auth/google', {
+    googleAuth: (code: string, googleId: string, email: string, name: string, profilePicture?: string) => {
+        const body = code
+            ? { code }
+            : { googleId, email, name, profilePicture };
+        return apiClient<LoginResponse>('/auth/google', {
             method: 'POST',
-            body: JSON.stringify({ googleId, email, name, profilePicture }),
+            body: JSON.stringify(body),
             skipAuth: true,
-        }),
+        });
+    },
 
     me: () => apiClient<UserData>('/auth/me'),
 

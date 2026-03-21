@@ -66,9 +66,10 @@
 - **JWT** - Authentication
 
 ### AI & Cloud
-- **Google Vertex AI** - Gemini 2.5 Pro integration
-- **Google Cloud Storage** - File storage
-- **Gemini Flash** - Fast AI responses
+- **Google Vertex AI** - Gemini 2.5 models (Flash & Pro)
+- **Google Cloud Storage** - File storage & uploads
+- **Google Cloud Platform** - Project: gradia-485304, Region: us-central1
+- **Service Account Authentication** - For secure API access
 
 ---
 
@@ -102,24 +103,47 @@ npm install
 
 Create `.env` file in `backend/`:
 ```env
+# Server
 PORT=5000
-NODE_ENV=development
-MONGODB_URI=mongodb://localhost:27017/gradia
-JWT_SECRET=your-secret-key
+NODE_ENV=production
+
+# Database
+MONGODB_URI=mongodb+srv://username:password@cluster.mongodb.net/gradia
+
+# Authentication
+JWT_SECRET=your-super-secret-jwt-key-change-this
 JWT_EXPIRES_IN=7d
 
-# Google Cloud
-GCP_PROJECT_ID=your-project-id
-GCP_LOCATION=us-central1
+# Google Cloud Vertex AI (Service Account)
+GOOGLE_CLOUD_PROJECT_ID=gradia-485304
+GOOGLE_CLOUD_LOCATION=us-central1
+GOOGLE_APPLICATION_CREDENTIALS=./config/gradia-service-account.json
 
-# Razorpay (optional)
-RAZORPAY_KEY_ID=your-key
-RAZORPAY_KEY_SECRET=your-secret
+# Google Cloud Storage
+GOOGLE_CLOUD_STORAGE_BUCKET=gradia-user-uploads
+
+# Razorpay Payment Integration
+RAZORPAY_KEY_ID=rzp_key_xxxxx
+RAZORPAY_KEY_SECRET=rzp_secret_xxxxx
+
+# Optional: Admin email for notifications
+ADMIN_EMAIL=admin@gradia.com
+```
+
+**Important**: Download `gradia-service-account.json` from GCP Console and place it in `backend/config/`. Never commit this file to Git!
+
+Add to `.gitignore`:
+```
+backend/config/gradia-service-account.json
+.env
+.env.local
 ```
 
 Create `.env.local` in `frontend/`:
 ```env
 NEXT_PUBLIC_API_URL=http://localhost:5000/api
+NEXT_PUBLIC_GOOGLE_CLIENT_ID=615695877953-ar5dbibpndioncce05amq7gg6rgtfkbv.apps.googleusercontent.com
+NEXT_PUBLIC_RAZORPAY_KEY_ID=rzp_test_xxxxxx
 ```
 
 4. **Run the application**
@@ -140,7 +164,66 @@ http://localhost:3000
 
 ---
 
-## 📁 Project Structure
+## � Deployment
+
+### Cloud Run (Recommended)
+
+**Prerequisites:**
+- Google Cloud SDK installed
+- GCP project with billing enabled
+- Docker installed
+
+**Steps:**
+
+1. **Create Dockerfile** (already included):
+```bash
+cd backend
+docker build -t gradia-backend .
+```
+
+2. **Push to Container Registry**:
+```bash
+# Configure Docker authentication
+gcloud auth configure-docker
+
+# Tag and push image
+docker tag gradia-backend gcr.io/gradia-485304/gradia-backend
+docker push gcr.io/gradia-485304/gradia-backend
+```
+
+3. **Deploy to Cloud Run**:
+```bash
+gcloud run deploy gradia-backend \
+  --image gcr.io/gradia-485304/gradia-backend \
+  --platform managed \
+  --region us-central1 \
+  --memory 512Mi \
+  --timeout 3600 \
+  --allow-unauthenticated \
+  --set-env-vars MONGODB_URI=your-mongodb-url,GOOGLE_CLOUD_PROJECT_ID=gradia-485304
+```
+
+### Frontend Deployment (Vercel)
+
+```bash
+cd frontend
+vercel deploy --prod
+```
+
+---
+
+## 💰 Estimated Monthly Costs
+
+| Service | Usage | Cost (USD) |
+|---------|-------|-----------|
+| Vertex AI (Gemini Flash) | 10K requests | $5-10 |
+| Vertex AI (Gemini Pro) | 2K requests | $20-40 |
+| Cloud Storage | 100GB | $2-5 |
+| Cloud Run | 1M requests | $10-20 |
+| MongoDB Atlas | M10 Cluster | $50 |
+| **Total** | | **$87-125** |
+
+---
 
 ```
 Gradia-Ai/
