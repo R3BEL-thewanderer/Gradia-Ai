@@ -176,7 +176,7 @@ export default function CoursesPage() {
     },
   ])
   const [searchQuery, setSearchQuery] = useState("")
-  const [isLoading, setIsLoading] = useState(false) // Set to false for demo
+  const [isLoading, setIsLoading] = useState(true)
   const [expandedCourses, setExpandedCourses] = useState<Set<string>>(new Set(['course-1'])) // First course expanded
   const [expandedChapters, setExpandedChapters] = useState<Set<string>>(new Set(['ch-1'])) // First chapter expanded
 
@@ -193,8 +193,7 @@ export default function CoursesPage() {
   const [newTopicName, setNewTopicName] = useState("")
 
   useEffect(() => {
-    // Skip loading for demo mode
-    // loadCourses()
+    loadCourses()
   }, [])
 
   const loadCourses = async () => {

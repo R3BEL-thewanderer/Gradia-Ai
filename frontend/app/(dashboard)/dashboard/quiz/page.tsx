@@ -156,18 +156,17 @@ export default function QuizPage() {
   const [numQuestions, setNumQuestions] = useState("5")
   const [difficulty, setDifficulty] = useState("medium")
   const [isGenerating, setIsGenerating] = useState(false)
-  const [isLoading, setIsLoading] = useState(false) // Set to false for demo
+  const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
-    // Skip loading for demo
-    // loadQuizzes()
+    loadQuizzes()
   }, [])
 
   const loadQuizzes = async () => {
     setIsLoading(true)
     try {
       const data: any = await api.quiz.getAll()
-      const quizList = Array.isArray(data) ? data : (data?.quizzes || [])
+      const quizList = Array.isArray(data) ? data : (data?.data?.quizzes || data?.quizzes || [])
       setQuizzes(quizList)
     } catch (error) {
       console.error("Failed to load quizzes:", error)
@@ -264,11 +263,24 @@ export default function QuizPage() {
   }
 
   const getDifficultyLabel = (diff: string) => {
+    if (!diff) return 'Medium'
     return diff.charAt(0).toUpperCase() + diff.slice(1)
   }
 
   // Quiz Taking View
   if (selectedQuiz) {
+    // Guard against missing questions array
+    if (!selectedQuiz.questions || selectedQuiz.questions.length === 0) {
+      return (
+        <div className="flex flex-col items-center justify-center h-96">
+          <p className="text-muted-foreground">This quiz has no questions.</p>
+          <Button onClick={() => setSelectedQuiz(null)} className="mt-4">
+            Back to Quizzes
+          </Button>
+        </div>
+      )
+    }
+
     const currentQuestion = selectedQuiz.questions[currentQuestionIndex]
     const progressPercentage = ((currentQuestionIndex + 1) / selectedQuiz.questions.length) * 100
 
@@ -485,7 +497,7 @@ export default function QuizPage() {
             </div>
             <div>
               <h1 className="text-2xl font-semibold">Adaptive Quizzes</h1>
-              <p className="text-sm text-muted-foreground">Test your knowledge with AI-powered quizzes</p>
+              <p className="text-sm text-muted-foreground">Simple quizzes designed for focused learning 🎯</p>
             </div>
           </div>
           <Button onClick={() => setShowCreateModal(true)} className="gap-2">
@@ -643,7 +655,7 @@ export default function QuizPage() {
                   </div>
                   <h3 className="font-semibold mb-1">{quiz.topic}</h3>
                   <p className="text-sm text-muted-foreground mb-4">
-                    {quiz.questions.length} questions
+                    {quiz.questions?.length || 0} questions
                   </p>
                   <div className="flex items-center justify-between text-sm text-muted-foreground">
                     <span className="flex items-center gap-1">
@@ -652,7 +664,7 @@ export default function QuizPage() {
                     </span>
                     <span className="flex items-center gap-1">
                       <Clock className="h-4 w-4" />
-                      ~{quiz.questions.length * 2} min
+                      ~{(quiz.questions?.length || 0) * 2} min
                     </span>
                   </div>
                 </CardContent>

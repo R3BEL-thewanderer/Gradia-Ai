@@ -6,6 +6,7 @@ import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { AuthProvider, useAuth } from "@/lib/auth-context"
 import { Sidebar } from "@/components/dashboard/sidebar"
+import { FloatingHelpBot } from "@/components/floating-help-bot"
 import { motion } from "framer-motion"
 import { BookOpen } from "lucide-react"
 
@@ -70,6 +71,9 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
           {children}
         </motion.div>
       </main>
+
+      {/* Floating Help Bot - appears on all pages */}
+      <FloatingHelpBot />
     </div>
   )
 }

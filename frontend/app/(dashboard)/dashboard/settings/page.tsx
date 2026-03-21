@@ -3,12 +3,16 @@
 import { useState } from "react"
 import { motion } from "framer-motion"
 import { useAuth } from "@/lib/auth-context"
+import { authApi } from "@/lib/api-client"
+import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Badge } from "@/components/ui/badge"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
   Settings,
@@ -26,12 +30,13 @@ import {
 } from "lucide-react"
 
 export default function SettingsPage() {
-  const { user } = useAuth()
+  const { user, refreshUser } = useAuth()
   const [isEditing, setIsEditing] = useState(false)
   const [formData, setFormData] = useState({
     name: user?.name || "",
     email: user?.email || "",
     timezone: "America/New_York",
+    gender: user?.gender || "prefer_not_to_say",
   })
 
   const [notifications, setNotifications] = useState({
@@ -42,9 +47,39 @@ export default function SettingsPage() {
     marketing: false,
   })
 
-  const handleSave = () => {
-    setIsEditing(false)
-    // Save would happen here
+  const handleSave = async () => {
+    try {
+      setIsEditing(false)
+
+      // Call API to update profile
+      // Using userApi instead of authApi because updateProfile is defined there
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'}/auth/profile`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('auth_token')}`
+        },
+        body: JSON.stringify({
+          name: formData.name,
+          gender: formData.gender,
+          timezone: formData.timezone
+        })
+      })
+
+      const data = await response.json()
+
+      if (data.success) {
+        toast.success("Profile updated successfully")
+        // Refresh local user context
+        if (refreshUser) refreshUser()
+      } else {
+        throw new Error(data.error || "Update failed")
+      }
+    } catch (error) {
+      console.error("Failed to update profile:", error)
+      toast.error("Failed to update profile")
+      setIsEditing(true) // Re-enable editing on error
+    }
   }
 
   return (
@@ -112,7 +147,24 @@ export default function SettingsPage() {
                     </button>
                   </div>
                   <div>
-                    <h3 className="font-medium">{user?.name}</h3>
+                    <div className="flex items-center gap-3 mb-1">
+                      <h3 className="font-medium text-lg">{user?.name}</h3>
+                      {user?.subscription?.plan && (
+                        <Badge
+                          variant="secondary"
+                          className={`uppercase text-[10px] px-2 py-0.5 font-bold tracking-wider border ${user.subscription.plan === 'elite'
+                            ? 'bg-yellow-500/10 text-yellow-600 border-yellow-500/20'
+                            : user.subscription.plan === 'pro'
+                              ? 'bg-blue-500/10 text-blue-600 border-blue-500/20'
+                              : user.subscription.plan === 'student'
+                                ? 'bg-green-500/10 text-green-600 border-green-500/20'
+                                : 'bg-muted text-muted-foreground'
+                            }`}
+                        >
+                          {user.subscription.plan}
+                        </Badge>
+                      )}
+                    </div>
                     <p className="text-sm text-muted-foreground">{user?.email}</p>
                     <p className="text-xs text-muted-foreground mt-1">
                       Member since January 2026
@@ -130,9 +182,14 @@ export default function SettingsPage() {
                       id="name"
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      disabled={!isEditing}
+                      disabled={!isEditing || (user?.isOAuth === true)}
                       className="bg-muted/50"
                     />
+                    {user?.isOAuth && isEditing && (
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Name is managed by your Google account
+                      </p>
+                    )}
                   </div>
                   <div className="grid gap-2">
                     <Label htmlFor="email">Email Address</Label>
@@ -143,23 +200,60 @@ export default function SettingsPage() {
                         type="email"
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                        disabled={!isEditing}
+                        disabled={!isEditing || (user?.isOAuth === true)}
                         className="pl-10 bg-muted/50"
                       />
                     </div>
+                    {user?.isOAuth && isEditing && (
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Email is managed by your Google account
+                      </p>
+                    )}
                   </div>
                   <div className="grid gap-2">
                     <Label htmlFor="timezone">Timezone</Label>
                     <div className="relative">
                       <Globe className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                      <Input
-                        id="timezone"
+                      <Select
                         value={formData.timezone}
-                        onChange={(e) => setFormData({ ...formData, timezone: e.target.value })}
+                        onValueChange={(value) => setFormData({ ...formData, timezone: value })}
                         disabled={!isEditing}
-                        className="pl-10 bg-muted/50"
-                      />
+                      >
+                        <SelectTrigger className="pl-10 bg-muted/50 w-full">
+                          <SelectValue placeholder="Select timezone" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="America/New_York">Eastern Time (US & Canada)</SelectItem>
+                          <SelectItem value="America/Chicago">Central Time (US & Canada)</SelectItem>
+                          <SelectItem value="America/Denver">Mountain Time (US & Canada)</SelectItem>
+                          <SelectItem value="America/Los_Angeles">Pacific Time (US & Canada)</SelectItem>
+                          <SelectItem value="Europe/London">London</SelectItem>
+                          <SelectItem value="Europe/Paris">Paris</SelectItem>
+                          <SelectItem value="Asia/Tokyo">Tokyo</SelectItem>
+                          <SelectItem value="Asia/Kolkata">Kolkata</SelectItem>
+                          <SelectItem value="Australia/Sydney">Sydney</SelectItem>
+                        </SelectContent>
+                      </Select>
                     </div>
+                  </div>
+
+                  <div className="grid gap-2">
+                    <Label htmlFor="gender">Gender</Label>
+                    <Select
+                      value={formData.gender}
+                      onValueChange={(value: any) => setFormData({ ...formData, gender: value })}
+                      disabled={!isEditing}
+                    >
+                      <SelectTrigger className="bg-muted/50 w-full">
+                        <SelectValue placeholder="Select gender" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="male">Male</SelectItem>
+                        <SelectItem value="female">Female</SelectItem>
+                        <SelectItem value="other">Other</SelectItem>
+                        <SelectItem value="prefer_not_to_say">Prefer not to say</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
                 </div>
 

@@ -64,6 +64,12 @@ export const authApi = {
     getMe: () => apiRequest<{ user: User }>('/auth/me'),
 
     logout: () => apiRequest('/auth/logout', { method: 'POST' }),
+
+    updateProfile: (data: Partial<User>) =>
+        apiRequest<{ user: User }>('/auth/profile', {
+            method: 'PUT',
+            body: JSON.stringify(data),
+        }),
 };
 
 // ============================================
@@ -333,6 +339,8 @@ export interface User {
         plan: 'free' | 'pro' | 'student' | 'elite';
         status: 'active' | 'expired' | 'cancelled';
     };
+    gender?: 'male' | 'female' | 'other' | 'prefer_not_to_say';
+    isOAuth?: boolean;
 }
 
 export interface UserStats {

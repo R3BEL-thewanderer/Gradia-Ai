@@ -49,6 +49,7 @@ export default function LoginPage() {
     window.location.href = googleAuthUrl
   }
 
+
   return (
     <div className="min-h-screen flex">
       {/* Left Panel - Branding */}
@@ -65,7 +66,7 @@ export default function LoginPage() {
             <Image src="/gradia-logo-light.png" alt="Gradia" width={40} height={40} className="rounded-xl object-contain" />
             <span className="text-2xl font-semibold tracking-tight">Gradia</span>
           </div>
-          <p className="text-muted-foreground text-lg">AI-powered learning platform</p>
+          <p className="text-muted-foreground text-lg">Learning made simple ✨</p>
         </div>
 
         <div className="relative z-10 space-y-8">

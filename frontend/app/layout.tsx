@@ -8,8 +8,8 @@ const _inter = Inter({ subsets: ["latin"], variable: '--font-inter' });
 const _spaceGrotesk = Space_Grotesk({ subsets: ["latin"], variable: '--font-space' });
 
 export const metadata: Metadata = {
-  title: 'Gradia - Learn Smarter, Not Harder',
-  description: 'AI-powered study platform with intelligent flashcards, adaptive quizzes, and personalized learning paths',
+  title: 'Gradia - Learning Made Simple',
+  description: 'AI-powered study platform with simple flashcards, adaptive quizzes, and personalized learning paths that work for every student.',
   icons: {
     icon: [
       {

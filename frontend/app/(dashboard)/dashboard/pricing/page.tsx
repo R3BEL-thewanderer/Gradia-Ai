@@ -1,11 +1,10 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { motion } from "framer-motion"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Switch } from "@/components/ui/switch"
 import {
   CreditCard,
   Check,
@@ -25,7 +24,10 @@ const plans = [
     id: "free",
     name: "Free",
     description: "Essential for casual learners",
-    price: { monthly: 0, yearly: 0 },
+    price: {
+      IN: { monthly: 0, yearly: 0 },
+      US: { monthly: 0, yearly: 0 }
+    },
     icon: BookOpen,
     color: "bg-muted text-muted-foreground",
     features: [
@@ -46,7 +48,10 @@ const plans = [
     id: "pro",
     name: "Pro",
     description: "For dedicated students",
-    price: { monthly: 249, yearly: 2490 },
+    price: {
+      IN: { monthly: 249, yearly: 2490 },
+      US: { monthly: 9.99, yearly: 99.99 }
+    },
     icon: Zap,
     color: "bg-primary text-primary-foreground",
     features: [
@@ -66,7 +71,10 @@ const plans = [
     id: "student",
     name: "Student",
     description: "Power user toolkit",
-    price: { monthly: 399, yearly: 3990 },
+    price: {
+      IN: { monthly: 399, yearly: 3990 },
+      US: { monthly: 14.99, yearly: 149.99 }
+    },
     icon: Target,
     color: "bg-chart-4 text-chart-4-foreground",
     features: [
@@ -84,7 +92,10 @@ const plans = [
     id: "elite",
     name: "Elite",
     description: "Ultimate learning experience",
-    price: { monthly: 499, yearly: 4990 },
+    price: {
+      IN: { monthly: 499, yearly: 4990 },
+      US: { monthly: 19.99, yearly: 199.99 }
+    },
     icon: Crown,
     color: "bg-chart-5 text-chart-5-foreground",
     features: [
@@ -139,7 +150,12 @@ const features = [
 ]
 
 export default function PricingPage() {
-  const [isYearly, setIsYearly] = useState(false)
+  const [region, setRegion] = useState<'IN' | 'INTL'>('IN')
+
+  // Note: Auto-detection removed in favor of manual selection as requested
+  // useEffect(() => {
+  //   const detectCountry = async () => { ... }
+  // }, [])
 
   return (
     <div className="max-w-6xl mx-auto">
@@ -154,32 +170,53 @@ export default function PricingPage() {
             <CreditCard className="h-5 w-5 text-primary" />
           </div>
         </div>
+        <div className="flex justify-center mb-8">
+          <div className="relative inline-flex items-center p-1 bg-muted/50 rounded-full border border-border/50">
+            {(['IN', 'INTL'] as const).map((r) => (
+              <button
+                key={r}
+                onClick={() => setRegion(r)}
+                className={`relative px-6 py-2 rounded-full text-sm font-medium transition-colors duration-200 focus:outline-none ${region === r ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
+                  }`}
+              >
+                {region === r && (
+                  <motion.div
+                    layoutId="activeRegion"
+                    className="absolute inset-0 bg-background rounded-full shadow-sm border border-border/50"
+                    transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
+                  />
+                )}
+                <span className="relative z-10 flex items-center gap-2">
+                  {r === 'IN' ? 'India (INR) 🇮🇳' : 'International (USD) 🌍'}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+
         <h1 className="text-3xl font-semibold mb-2">Choose Your Plan</h1>
-        <p className="text-muted-foreground max-w-md mx-auto">
-          Unlock your full learning potential with the right plan for you
+        <p className="text-muted-foreground max-w-md mx-auto mb-4">
+          Unlock your full learning potential with our flexible pricing plans.
         </p>
 
-        {/* Billing Toggle */}
-        <div className="flex items-center justify-center gap-3 mt-6">
-          <span className={`text-sm ${!isYearly ? "text-foreground" : "text-muted-foreground"}`}>
-            Monthly
-          </span>
-          <Switch checked={isYearly} onCheckedChange={setIsYearly} />
-          <span className={`text-sm ${isYearly ? "text-foreground" : "text-muted-foreground"}`}>
-            Yearly
-          </span>
-          {isYearly && (
-            <Badge className="bg-accent text-accent-foreground ml-2">Save 20%</Badge>
-          )}
-        </div>
+        {region === 'INTL' && (
+          <div className="inline-flex items-center gap-2 px-3 py-1 bg-yellow-500/10 text-yellow-600 rounded-full text-xs font-semibold border border-yellow-500/20 mb-4 animate-pulse">
+            <Sparkles className="h-3 w-3" />
+            Limited Time International Offer
+          </div>
+        )}
       </motion.div>
 
       {/* Pricing Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
         {plans.map((plan, index) => {
           const Icon = plan.icon
-          const price = isYearly ? plan.price.yearly : plan.price.monthly
-          const period = isYearly ? "/year" : "/month"
+          // Determine price based on selected region
+          const isIndia = region === 'IN'
+          const priceObj = isIndia ? plan.price.IN : plan.price.US
+          const price = priceObj.monthly
+          const symbol = isIndia ? "₹" : "$"
+          const period = "/month"
 
           return (
             <motion.div
@@ -189,7 +226,7 @@ export default function PricingPage() {
               transition={{ delay: index * 0.1 }}
             >
               <Card
-                className={`relative border-border/50 bg-card/50 backdrop-blur-sm h-full flex flex-col ${plan.popular ? "border-primary shadow-lg scale-[1.02]" : ""
+                className={`relative border-border/50 bg-card/50 backdrop-blur-sm h-full flex flex-col cursor-pointer transition-all duration-300 hover:scale-[1.03] hover:shadow-xl hover:shadow-primary/10 hover:border-primary/40 ${plan.popular ? "border-primary shadow-lg scale-[1.02]" : ""
                   }`}
               >
                 {plan.popular && (
@@ -207,7 +244,7 @@ export default function PricingPage() {
                 <CardContent className="flex-1 flex flex-col">
                   <div className="text-center mb-6">
                     <span className="text-4xl font-bold">
-                      ₹{price}
+                      {symbol}{price}
                     </span>
                     {price > 0 && (
                       <span className="text-muted-foreground">{period}</span>
@@ -215,14 +252,26 @@ export default function PricingPage() {
                   </div>
 
                   <div className="space-y-3 flex-1">
-                    {plan.features.map((feature) => (
-                      <div key={feature} className="flex items-center gap-3">
-                        <div className="h-5 w-5 rounded-full bg-accent/20 flex items-center justify-center shrink-0">
-                          <Check className="h-3 w-3 text-accent" />
+                    {/* Dynamic feature list based on plan and region */}
+                    {plan.features.map((feature) => {
+                      let displayFeature = feature
+
+                      // Special handling for Elite plan limits in International region
+                      if (region === 'INTL' && plan.id === 'elite') {
+                        if (feature.includes('150 AI Chats')) displayFeature = "250 AI Chats / day"
+                        if (feature.includes('15 Flashcards')) displayFeature = "25 Flashcards / day"
+                        if (feature.includes('5 Mind Maps')) displayFeature = "10 Mind Maps / day"
+                      }
+
+                      return (
+                        <div key={feature} className="flex items-center gap-3">
+                          <div className="h-5 w-5 rounded-full bg-accent/20 flex items-center justify-center shrink-0">
+                            <Check className="h-3 w-3 text-accent" />
+                          </div>
+                          <span className="text-sm">{displayFeature}</span>
                         </div>
-                        <span className="text-sm">{feature}</span>
-                      </div>
-                    ))}
+                      )
+                    })}
                     {plan.limitations.map((limitation) => (
                       <div key={limitation} className="flex items-center gap-3 text-muted-foreground">
                         <div className="h-5 w-5 rounded-full bg-muted flex items-center justify-center shrink-0">
@@ -235,10 +284,10 @@ export default function PricingPage() {
 
                   <Button
                     className={`w-full mt-6 ${plan.id === "free"
+                      ? ""
+                      : plan.popular
                         ? ""
-                        : plan.popular
-                          ? ""
-                          : "bg-chart-3 hover:bg-chart-3/90"
+                        : "bg-chart-3 hover:bg-chart-3/90"
                       }`}
                     variant={plan.id === "free" ? "outline" : "default"}
                     disabled={plan.id === "free"}

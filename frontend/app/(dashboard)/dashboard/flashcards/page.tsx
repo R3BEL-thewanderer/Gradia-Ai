@@ -93,7 +93,7 @@ export default function FlashcardsPage() {
   const [numCards, setNumCards] = useState("5")
   const [difficulty, setDifficulty] = useState("medium")
   const [isGenerating, setIsGenerating] = useState(false)
-  const [isLoading, setIsLoading] = useState(false) // Changed to false for demo
+  const [isLoading, setIsLoading] = useState(true)
   const [reviewedCards, setReviewedCards] = useState<Set<string>>(new Set())
 
   useEffect(() => {
@@ -105,7 +105,7 @@ export default function FlashcardsPage() {
     try {
       const data: any = await api.flashcards.getAll()
       // Group flashcards by topic
-      const cards = Array.isArray(data) ? data : (data?.flashcards || [])
+      const cards = Array.isArray(data) ? data : (data?.data?.flashcards || data?.flashcards || [])
       const grouped = cards.reduce((acc: any, card: Flashcard) => {
         const topic = card.topic || "General"
         if (!acc[topic]) {
@@ -137,7 +137,7 @@ export default function FlashcardsPage() {
         numberOfCards: parseInt(numCards),
         difficulty
       })
-      const newCards = Array.isArray(result) ? result : (result?.flashcards || [])
+      const newCards = Array.isArray(result) ? result : (result?.data?.flashcards || result?.flashcards || [])
       if (newCards.length > 0) {
         const newSet: FlashcardSet = {
           _id: Date.now().toString(),

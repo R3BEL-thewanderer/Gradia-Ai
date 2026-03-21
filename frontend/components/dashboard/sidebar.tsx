@@ -186,7 +186,7 @@ function NavItem({ item, pathname, collapsed }: NavItemProps) {
         "flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 group relative",
         isActive
           ? "bg-sidebar-accent text-sidebar-accent-foreground"
-          : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
+          : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground hover:translate-x-1 hover:scale-[1.02]"
       )}
     >
       {isActive && (
@@ -196,7 +196,10 @@ function NavItem({ item, pathname, collapsed }: NavItemProps) {
           transition={{ type: "spring", stiffness: 500, damping: 30 }}
         />
       )}
-      <Icon className={cn("h-5 w-5 shrink-0", collapsed && "mx-auto")} />
+      <Icon className={cn(
+        "h-5 w-5 shrink-0 transition-transform duration-200 group-hover:scale-110",
+        collapsed && "mx-auto"
+      )} />
       {!collapsed && (
         <span className="text-sm font-medium">{item.label}</span>
       )}
