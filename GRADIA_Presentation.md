@@ -6,9 +6,7 @@
 **Subtitle:** A Next-Generation Study Companion powered by Google Vertex AI
 **Presenters:**
 1.  Ashish Harendra Singh (Backend, Tech Stack, PRD, Prompts)
-2.  Om Vijay Singh (Integration - Frontend & Backend)
-3.  Amitosh AnilKumar Tiwari (Frontend)
-4.  Harshit Tiwari (UI/UX)
+2.  
 
 ---
 

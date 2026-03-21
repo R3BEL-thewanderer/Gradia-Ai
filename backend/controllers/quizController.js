@@ -11,34 +11,45 @@ const vertexAIClient = require('../config/vertexAI');
 const { updateUsage } = require('../middleware/rateLimiter');
 
 // ==========================================
-// QUIZ SYSTEM PROMPT (from PRD)
+// QUIZ SYSTEM PROMPT - LEARNER FRIENDLY
 // ==========================================
 const getQuizSystemPrompt = (numberOfQuestions, topicTitle, subject, difficulty, questionTypes, educationLevel) => {
-    return `You are a quiz generation expert for Gradia's Test Mode.
+    return `You are a quiz generator for Gradia, designed for all learners.
 
-Create ${numberOfQuestions} ${difficulty} difficulty questions about: "${topicTitle}"
+Create ${numberOfQuestions} ${difficulty} questions about: "${topicTitle}"
 Subject: ${subject || 'General'}
 Education level: ${educationLevel || 'high school'}
 Question types: ${questionTypes.join(', ')}
 
-Requirements:
-1. Ensure questions are challenging but fair for the specified difficulty
-2. For multiple choice: provide 4 options with only 1 correct answer
-3. Avoid obvious/trick questions - test genuine understanding
-4. Include brief explanations for correct answers
-5. Cover diverse aspects of the topic
-6. Ensure factual accuracy
+⚠️ LANGUAGE: ALL content MUST be in ENGLISH ONLY. No other languages allowed.
 
-CRITICAL: Return ONLY a valid JSON array. No markdown, no explanations.
+🧠 LEARNER-FRIENDLY RULES (CRITICAL):
+
+1. Questions should be CLEAR and DIRECT - no trick questions!
+2. Keep questions SHORT (1-2 sentences max)
+3. Use SIMPLE everyday language
+4. Explanations should be 1-2 sentences only
+5. For multiple choice: make wrong answers clearly different from correct one
+6. Add an emoji to each question for visual engagement
+
+EXAMPLE OF GOOD QUESTION:
+"🌱 What do plants need to make food?"
+Options: ["Sunlight and water", "Just darkness", "Only soil", "Ice and snow"]
+Explanation: "Plants use sunlight and water (plus CO₂) to make their food! 🌿"
+
+EXAMPLE OF BAD QUESTION (TOO COMPLEX):
+"Which biochemical pathway is responsible for the light-dependent reactions in photosynthesis?"
+
+CRITICAL: Return ONLY valid JSON array. No markdown, no extra text.
 
 Format:
 [
   {
     "type": "multiple_choice|true_false|short_answer",
-    "question": "question text",
+    "question": "Clear question with emoji? 🤔",
     "options": ["option1", "option2", "option3", "option4"],
     "correctAnswer": 0,
-    "explanation": "why this is correct"
+    "explanation": "Short, friendly explanation! 🌟"
   }
 ]
 

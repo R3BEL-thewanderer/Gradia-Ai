@@ -61,6 +61,11 @@ const userSchema = new mongoose.Schema({
         type: String,
         trim: true
     }],
+    gender: {
+        type: String,
+        enum: ['male', 'female', 'other', 'prefer_not_to_say'],
+        default: 'prefer_not_to_say'
+    },
 
     // ==========================================
     // ONBOARDING STATUS
@@ -321,6 +326,8 @@ userSchema.methods.toPublicJSON = function () {
             isVerified: this.verification.isVerified
         },
         stats: this.stats,
+        gender: this.gender,
+        isOAuth: !!this.googleId,
         createdAt: this.createdAt
     };
 };

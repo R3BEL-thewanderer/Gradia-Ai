@@ -22,7 +22,7 @@ class VertexAIClient {
 
         // Path to service account JSON file
         const keyFilePath = process.env.GOOGLE_APPLICATION_CREDENTIALS ||
-            path.join(__dirname, '../config/gradia-backend-service.json');
+            path.join(__dirname, 'gradia-service-account.json');
 
         // Model constants
         this.MODELS = {

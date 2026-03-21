@@ -1,27 +1,374 @@
-What is Gradia?
-================
-Gradia is an AI-powered educational platform designed to serve as a comprehensive ecosystem for students. It integrates course management, task tracking, performance analytics, and advanced AI tools powered by specific Google Vertex AI Gemini models to personalize and enhance the learning experience. It acts as a central hub where students can organize their studies, access materials, and leverage AI for deeper understanding.
+================================================================================
+                        GRADIA - COMPLETE PROJECT OVERVIEW
+================================================================================
 
-Key Features
+1. WHAT IS GRADIA?
+==================
+
+Gradia is an AI-powered educational platform — a comprehensive study companion 
+specially designed with neurodivergent students in mind. It goes far beyond a 
+traditional learning management system by actively helping students understand 
+complex concepts, organize their schedules, and optimize retention through 
+AI-driven tools.
+
+Gradia is built from the ground up to be inclusive and accessible for students 
+with ADHD, dyslexia, autism, and other neurodivergent conditions. Every feature 
+— from AI-simplified text and micro-task breakdowns to focus modes and adaptive 
+content delivery — is designed to reduce cognitive overload and make learning 
+work the way neurodivergent minds actually think.
+
+At its core, Gradia is a central hub where students can:
+  • Organize and manage their courses, subjects, chapters, and topics.
+  • Upload and reference study materials (PDFs, DOCX, images).
+  • Get real-time, personalized AI assistance via Chat, Flashcards, Quizzes, 
+    and Mind Maps — all powered by Google's Vertex AI Gemini models.
+  • Track their progress and study habits through an analytics dashboard.
+  • Plan and schedule their study sessions via a built-in calendar.
+
+Project Name:   Gradia
+Repository:     github.com/R3BEL-thewanderer/Gradia-Ai
+Cloud Platform: Google Cloud Platform (GCP)
+GCP Project ID: gradia-485304
+
+--------------------------------------------------------------------------------
+
+2. WHY GRADIA? (The Problem It Solves)
+=======================================
+
+Students today face several critical challenges:
+
+  a) Information Overload:
+     Students are overwhelmed with vast amounts of study material from lectures,
+     textbooks, and online resources. There's no single tool that helps them 
+     digest, organize, and truly understand all of it.
+
+  b) Lack of Personalization:
+     Traditional, one-size-fits-all teaching methods fail to address individual 
+     learning gaps. Every student learns differently, at a different pace, and 
+     with different strengths and weaknesses.
+
+  c) Disorganization:
+     Managing assignments, exams, revision schedules, and study materials across
+     different apps and notebooks is stressful and inefficient.
+
+  d) Neurodivergent Students Are Left Behind:
+     Students with ADHD, dyslexia, autism, and other neurodivergent conditions 
+     struggle the most with existing educational tools. Dense walls of text, 
+     rigid interfaces, lack of task breakdown, no focus support, and zero 
+     adaptability to different learning styles make mainstream platforms 
+     unusable for millions of students who simply think differently.
+
+Gradia's Solution:
+  • A single, centralized platform for courses, tasks, documents, and analytics.
+  • AI Personalization — Gemini-powered tools that adapt to the student's 
+    education level and specific course content.
+  • Active Learning — Interactive AI tools like Chat, Flashcards, Quizzes, and 
+    Mind Maps to actively reinforce knowledge instead of passive reading.
+  • Neurodivergent-First Design — Text simplification, micro-task breakdowns, 
+    focus mode, reduced animations, dyslexia-friendly fonts, chunked content, 
+    and AI that adapts its responses to how each student learns best.
+
+--------------------------------------------------------------------------------
+
+3. WHY "GRADIA"? (The Name)
+============================
+
+The name "Gradia" is inspired by the concept of "gradual" learning and academic 
+"grades." It represents the platform's philosophy of helping students climb the 
+academic ladder step by step — making the learning journey smoother, more 
+organized, and AI-assisted at every stage. The name feels modern, friendly, and 
+educational all at once.
+
+--------------------------------------------------------------------------------
+
+4. MISSION
+==========
+
+To democratize access to personalized, high-quality private tutoring experiences 
+using Generative AI — with a special focus on neurodivergent students. Gradia 
+aims to make the kind of one-on-one, adaptive learning support that was once 
+only available to the privileged accessible to every student, especially those 
+whose minds work differently and who have been underserved by traditional 
+educational platforms.
+
+--------------------------------------------------------------------------------
+
+5. KEY FEATURES
+===============
+
+5.1  Smart Dashboard
+     ─────────────────
+     A personalized central hub displaying:
+       • Dynamic greeting (time-aware: Good Morning / Evening)
+       • Real-time metrics: Weekly Progress, Total Study Time, Tasks Completed,
+         Focus Score
+       • Today's Focus (tasks due today) and Next Up tasks
+       • Quick actions to add tasks directly
+
+5.2  Course Management
+     ─────────────────
+     A complete hierarchical system to organize studies:
+       Course → Subjects → Chapters → Topics
+     Each topic supports:
+       • File attachments (PDFs, DOCX, TXT, images — max 10MB each)
+       • AI-generated flashcards and quizzes linked directly to the topic
+       • Progress tracking per subject/chapter
+
+5.3  Study Planner & Calendar
+     ────────────────────────
+       • Visual monthly/weekly calendar view
+       • Task creation with Title, Description, Priority (High/Medium/Low)
+       • Subject association for tasks
+       • Calendar ↔ Dashboard sync (tasks appear in both)
+       • Past date blocking (can't create tasks on past dates)
+
+5.4  AI Study Lab (Powered by Google Vertex AI Gemini)
+     ──────────────────────────────────────────────────
+     Gradia's standout feature — a suite of AI tools that work with YOUR 
+     specific course content:
+
+     a) AI Chat (Gemini 2.5 Flash)
+        • Context-aware conversational assistant
+        • Can "read" your uploaded PDFs/DOCX and answer questions from them
+        • Real-time streaming responses (Server-Sent Events)
+        • Markdown, code syntax highlighting, and LaTeX math rendering
+        • Chat history preserved across sessions
+
+     b) AI Flashcards (Gemini 2.5 Pro)
+        • Auto-generates flashcards from your study materials
+        • Adaptive difficulty matching your education level
+        • Spaced repetition tracking (New → Learning → Reviewing → Mastered)
+        • SM-2 algorithm for optimal review scheduling
+        • Export as Anki-compatible CSV or PDF
+
+     c) AI Quizzes / Test Mode (Gemini 2.5 Pro)
+        • Custom quiz builder: choose Subject, Topic, Difficulty, # of Questions
+        • Question types: Multiple Choice, True/False, Short Answer
+        • Instant feedback with explanations
+        • Performance tracking over time per topic
+        • Score summaries with difficulty breakdown
+
+     d) AI Mind Maps (Gemini 2.5 Flash)
+        • Generates hierarchical visual concept maps from any topic
+        • Interactive: click nodes to expand sub-concepts
+        • Zoom, pan, collapse/expand
+        • Export as PNG/SVG
+
+     e) Weekly AI Insights (Gemini 2.5 Flash)
+        • Auto-generated every Sunday at 9 PM
+        • Analyzes: tasks completed vs planned, study hours, quiz trends
+        • Identifies weak topics and suggests actionable study plans
+        • Free users get basic stats; paid users get full AI-powered analysis
+
+5.5  Progress & Analytics
+     ─────────────────────
+       • Activity Heatmap (study intensity over time)
+       • Subject Performance radar/bar charts
+       • AI Tool Usage tracking
+       • Achievement badges
+       • All charts render real user data (no fake placeholders)
+
+5.6  User System & Security
+     ───────────────────────
+       • Registration via Email/Password or Google OAuth
+       • JWT-based authentication (24h expiry)
+       • Multi-step onboarding flow (education level, goals, initial courses)
+       • Profile management via Settings page
+       • bcrypt password hashing, Helmet.js security headers, CORS
+
+5.7  Subscription & Payments
+     ────────────────────────
+     Tiered pricing (INR):
+       ┌──────────┬───────────┬────────────────────────────────────────────┐
+       │ Plan     │ Price/Mo  │ Highlights                                │
+       ├──────────┼───────────┼────────────────────────────────────────────┤
+       │ Free     │ ₹0        │ 10 chats/day, 2 flashcards/week, no quiz │
+       │ Pro      │ ₹249      │ 50 chats/day, 5 flashcards/day, 3 quiz   │
+       │ Student* │ ₹399      │ 150 chats/day, 15 flashcards/day, 8 quiz │
+       │ Elite    │ ₹499      │ Same as Student + Priority Support        │
+       └──────────┴───────────┴────────────────────────────────────────────┘
+       * Student Plan requires verification (Student ID + Bonafide + Selfie)
+       
+     Payment gateway: Razorpay (UPI, Card, Net Banking, Wallets)
+
+5.8  Student Verification System
+     ────────────────────────────
+       • Manual verification for discounted Student plan
+       • Upload: Student ID, Bonafide Certificate, Selfie with ID
+       • Files stored in Google Cloud Storage
+       • Admin reviews and approves/rejects (24-48 hour turnaround)
+       • Verification valid for 1 year
+
+5.9  File Upload & Cloud Storage
+     ────────────────────────────
+       • Google Cloud Storage bucket: gradia-user-uploads
+       • User-scoped file management (each user isolated)
+       • Signed URLs with 15-minute expiration for secure downloads
+       • Lifecycle rules: temp files auto-deleted after 7 days
+       • Max file size: 10MB, max 5 files per upload
+
+--------------------------------------------------------------------------------
+
+6. TECHNOLOGY STACK
+===================
+
+Frontend:
+  • Next.js 15 (React 19) with App Router
+  • TypeScript for type safety
+  • Tailwind CSS for styling
+  • Framer Motion for animations
+  • Radix UI for accessible component primitives
+  • Recharts for data visualization
+  • Lucide React for icons
+
+Backend:
+  • Node.js (≥18) runtime
+  • Express.js 4.21.x web framework
+  • MongoDB Atlas with Mongoose 8.x ODM
+  • JWT + bcrypt for authentication
+  • Google Cloud Storage for file storage
+  • Razorpay for payment processing
+
+AI Engine:
+  • Google Vertex AI platform
+  • Gemini 2.5 Flash — for fast, conversational tasks (Chat, Mind Maps, Reports)
+  • Gemini 2.5 Pro — for complex reasoning tasks (Flashcards, Quizzes)
+
+Infrastructure:
+  • Google Cloud Platform (GCP)
+  • Region: us-central1 (Iowa, USA)
+  • Docker + Cloud Build for deployment
+  • Google Cloud Secret Manager for credentials
+
+--------------------------------------------------------------------------------
+
+7. PROJECT STRUCTURE
+====================
+
+Gradia 2.0/
+├── backend/
+│   ├── config/           # Database, Cloud Storage, Vertex AI configuration
+│   ├── controllers/      # Route handlers (AI chat, flashcards, quiz, user, etc.)
+│   ├── middleware/        # Auth (JWT), rate limiting, error handling
+│   ├── models/           # MongoDB schemas (User, Task, Course, Flashcard, Quiz,
+│   │                       Conversation, MindMap, WeeklyReport, Payment, etc.)
+│   ├── routes/           # API endpoint definitions
+│   ├── services/         # Cron jobs (scheduled weekly reports)
+│   ├── utils/            # File parsing (PDF/DOCX), PDF generation
+│   └── server.js         # Entry point
+│
+├── frontend/             # Original Next.js frontend
+│   ├── app/              # Next.js App Router pages
+│   ├── components/       # 62+ reusable UI components
+│   ├── hooks/            # Custom React hooks
+│   ├── lib/              # Utilities, API client, mock data
+│   ├── styles/           # Global CSS
+│   └── public/           # Static assets, logos
+│
+├── new frontend/         # Redesigned frontend (Kimi Agent design)
+│
+├── PRD_with_AI_Integration_v3.md   # Full Product Requirements Document
+├── GRADIA_Presentation.md          # Presentation slides content
+├── GRADIA_BACKEND_ANALYSIS.md      # Backend architecture deep-dive
+├── VERTEX_AI_IMPLEMENTATION_GUIDE.md # AI integration guide
+├── README.md                        # Project readme
+└── Gradia_Overview.txt              # This file
+
+--------------------------------------------------------------------------------
+
+8. API ENDPOINTS (Summary)
+==========================
+
+Authentication:
+  POST /api/auth/register         — Register new user
+  POST /api/auth/login            — User login
+  POST /api/auth/google           — Google OAuth login
+  GET  /api/auth/me               — Get current user profile
+  PUT  /api/auth/profile          — Update profile
+  POST /api/auth/onboarding       — Complete onboarding
+
+Courses:
+  GET/POST/PUT /api/courses/*     — Course CRUD operations
+
+Tasks:
+  GET/POST/PUT /api/tasks/*       — Task management + calendar view
+
+AI Features:
+  POST /api/ai/chat               — AI Chat (Gemini Flash)
+  POST /api/ai/flashcards/generate — Generate flashcards (Gemini Pro)
+  POST /api/ai/quiz/generate      — Generate quizzes (Gemini Pro)
+  POST /api/ai/mindmap/generate   — Generate mind maps (Gemini Flash)
+  POST /api/ai/reports/generate-weekly — Weekly AI report
+
+Files:
+  POST /api/files/upload          — Upload study materials
+  GET  /api/files/{fileId}        — Download file
+  DELETE /api/files/{fileId}      — Delete file
+
+Payments:
+  POST /api/payment/create-order  — Create Razorpay order
+  POST /api/payment/webhook       — Razorpay webhook handler
+  GET  /api/subscription/status   — Subscription details
+  POST /api/subscription/cancel   — Cancel subscription
+
+Verification:
+  POST /api/verification/submit-student          — Submit student docs
+  GET  /api/verification/status                  — Check status
+  GET  /api/admin/verifications/pending           — Admin: pending queue
+  POST /api/admin/verifications/approve/{id}      — Admin: approve
+  POST /api/admin/verifications/reject/{id}       — Admin: reject
+
+--------------------------------------------------------------------------------
+
+9. DEVELOPER
 ============
 
-1. Core Infrastructure & Management
------------------------------------
-*   **Smart Dashboard**: A central hub displaying real-time metrics (progress, study time, focus score), daily tasks, and quick actions.
-*   **Course Management**: complete system to organize subjects, chapters, and topics. Supports uploading and managing study materials (PDFs, DOCX, etc.) linked to specific topics.
-*   **Study Planner & Calendar**: A visual calendar for scheduling tasks and study sessions, ensuring organized time management. Tasks sync between the calendar and dashboard.
+  Gradia is solely designed, developed, and maintained by:
 
-2. AI Study Lab (Powered by Vertex AI Gemini)
----------------------------------------------
-Gradia's standout feature is its suite of AI tools designed to interact with your specific course content:
-*   **AI Chat (Gemini Flash)**: Context-aware conversational assistant that can answer questions based on your uploaded documents and specific topics. Features real-time streaming responses.
-*   **AI Flashcards (Gemini Pro)**: Automatically generates flashcards from your study materials. Includes adaptive difficulty levels and spaced repetition tracking (New, Learning, Mastered).
-*   **AI Quizzes / Test Mode (Gemini Pro)**: Creates custom quizzes with various question types (Multiple Choice, True/False, Short Answer). Provides instant feedback, explanations, and performance tracking.
-*   **AI Mind Maps (Gemini Flash)**: Visually maps out complex concepts into hierarchical structures to help with understanding relationships between topics.
-*   **Weekly AI Insights**: Generates personalized weekly reports analyzing performance, identifying weak spots, and suggesting actionable study plans for the upcoming week.
+  Ashish Harendra Singh — Full-Stack Developer & Creator
+    • Designed the complete product vision, PRD, and system architecture
+    • Built the entire backend (Node.js, Express, MongoDB, Vertex AI)
+    • Built the frontend (Next.js, React, Tailwind CSS)
+    • Engineered all AI prompts and Gemini model integrations
+    • Designed the UI/UX and user flows
+    • Managed cloud infrastructure (GCP, Cloud Storage, deployment)
 
-3. User System & Security
--------------------------
-*   **Tiered Access**: Offers multiple subscription tiers (Free, Pro, Student, Elite) with varying access to AI limits and features.
-*   **Student Verification**: A manual verification system (Student ID, Bonafide Certificate) for accessing discounted Student plans.
-*   **Secure Cloud Storage**: Utilizes Google Cloud Storage for secure, user-scoped file management.
+--------------------------------------------------------------------------------
+
+10. FUTURE ROADMAP
+==================
+
+  • Mobile App — Expand to iOS and Android
+  • Live Collaboration — Study groups and peer-to-peer learning
+  • Gamification — Badges, leaderboards, and study streaks
+  • Neurodivergent Accessibility — Text simplification, micro-tasks, focus mode,
+    OpenDyslexic font support, and adaptive content delivery
+
+  • NGO Partnerships — Connect with NGOs to provide free or subsidized access
+    to underprivileged students, enabling quality AI-powered education for all.
+
+  • Reference Video Library — Curated and AI-recommended reference videos 
+    linked to specific topics and chapters, so students have visual learning 
+    resources alongside their notes and AI tools.
+
+  • All-Inclusive Classroom (Next-Gen Google Classroom) — Evolve Gradia into 
+    a complete classroom replacement that goes far beyond just uploading notes:
+      ─ Teacher accounts with the ability to create and manage classes
+      ─ Teacher-scheduled lecture calendar visible to all enrolled students
+      ─ Online meet / live lecture integration (video conferencing)
+      ─ Teacher-created tests and assignments with deadlines
+      ─ Student submissions with grading and feedback
+      ─ AI assistance available on-demand for students during study, 
+        revision, and even while attempting teacher-set tests
+      ─ A unified calendar showing both student tasks AND teacher-scheduled
+        lectures/tests in one view
+
+  • AI-Assisted Teacher Features — AI helps teachers too:
+      ─ Auto-generate question papers and assignments from course content
+      ─ AI-powered grading assistance for short-answer questions
+      ─ Class-wide analytics and performance insights
+      ─ Identify struggling students and suggest interventions
+
+================================================================================
+                           Made with ❤️ by R3BEL
+================================================================================

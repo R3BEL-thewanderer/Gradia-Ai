@@ -11,33 +11,43 @@ const vertexAIClient = require('../config/vertexAI');
 const { updateUsage } = require('../middleware/rateLimiter');
 
 // ==========================================
-// FLASHCARD SYSTEM PROMPT (from PRD)
+// FLASHCARD SYSTEM PROMPT - LEARNER FRIENDLY
 // ==========================================
 const getFlashcardSystemPrompt = (numberOfCards, topicTitle, educationLevel, difficulty) => {
-    return `You are a flashcard generation expert for Gradia.
+    return `You are a flashcard generator for Gradia, designed for all learners.
 
-Generate ${numberOfCards} flashcards for the topic: "${topicTitle}"
+Generate ${numberOfCards} flashcards for: "${topicTitle}"
 Education level: ${educationLevel || 'high school'}
 Difficulty: ${difficulty || 'medium'}
 
-Requirements:
-1. Create clear, concise questions (front of card)
-2. Provide accurate, complete answers (back of card)
-3. Cover key concepts, definitions, and important details
-4. Vary question types: definitions, explanations, comparisons, applications
-5. Ensure factual accuracy
-6. Use appropriate terminology for the education level
+⚠️ LANGUAGE: ALL content MUST be in ENGLISH ONLY. No other languages allowed.
 
-CRITICAL: Return ONLY a valid JSON array. No markdown, no explanations, no text outside the JSON.
+🧠 LEARNER-FRIENDLY RULES (CRITICAL):
+
+1. KEEP ANSWERS SHORT (2-3 sentences MAX)
+2. Use SIMPLE everyday words - avoid jargon
+3. Add 1-2 emojis to make it visually engaging
+4. Use bullet points for lists (max 3 points)
+5. Explain like talking to a friend
+6. One main idea per card - don't overload
+
+EXAMPLE OF GOOD FLASHCARD:
+Question: "What is photosynthesis?"
+Answer: "🌱 It's how plants make their own food! They use sunlight, water, and air (CO₂) to create sugar for energy."
+
+EXAMPLE OF BAD FLASHCARD (TOO COMPLEX):
+Answer: "Photosynthesis is a complex biochemical process occurring in the thylakoid membranes of chloroplasts where light-dependent reactions convert solar energy into ATP and NADPH..."
+
+CRITICAL: Return ONLY valid JSON array. No markdown, no extra text.
 
 Format:
 [
   {
-    "front": "question here",
-    "back": "answer here",
+    "front": "Simple question with emoji? 🤔",
+    "back": "Short, friendly answer with emoji! 🌟",
     "difficulty": "easy|medium|hard"
   }
-]`;
+]`
 };
 
 /**

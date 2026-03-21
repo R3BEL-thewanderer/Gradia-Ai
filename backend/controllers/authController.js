@@ -160,7 +160,7 @@ const googleAuth = async (req, res, next) => {
                         code,
                         client_id: process.env.GOOGLE_CLIENT_ID,
                         client_secret: process.env.GOOGLE_CLIENT_SECRET,
-                        redirect_uri: 'http://localhost:3000/auth/google/callback',
+                        redirect_uri: process.env.GOOGLE_REDIRECT_URI || 'http://localhost:3000/auth/google/callback',
                         grant_type: 'authorization_code',
                     }),
                 });
@@ -294,9 +294,11 @@ const updateProfile = async (req, res, next) => {
         const user = req.user;
 
         // Update fields if provided
-        if (name) user.name = name;
-        if (educationLevel) user.educationLevel = educationLevel;
-        if (goals) user.goals = goals;
+        if (req.body.name) user.name = req.body.name;
+        if (req.body.educationLevel) user.educationLevel = req.body.educationLevel;
+        if (req.body.goals) user.goals = req.body.goals;
+        if (req.body.gender) user.gender = req.body.gender;
+        if (req.body.timezone) user.timezone = req.body.timezone;
 
         await user.save();
 
